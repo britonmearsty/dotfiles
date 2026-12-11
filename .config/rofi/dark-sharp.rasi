@@ -1,0 +1,164 @@
+/*******************************************************************************
+ * Dark Sharp - custom rofi theme
+ * Dark palette, sharp corners, no mode switcher
+ *******************************************************************************/
+
+* {
+    bg:            #1113151a;
+    bg-alt:        #1a1f2633;
+    bg-selected:   #7dcfff22;
+    fg:            #d2d8de;
+    fg-muted:      #8a9199;
+    fg-selected:   #f2f6fa;
+    border:        #ffffff14;
+    border-accent: #7dcfffd9;
+    accent:        #9bb3ca;
+    urgent:        #d47c7c;
+
+    background-color: transparent;
+    text-color:       @fg;
+    font:             "JetBrainsMono Nerd Font 12";
+}
+
+window {
+    location:         center;
+    anchor:           center;
+    width:            46%;
+    background-color: @bg;
+    border:           2px;
+    border-color:     @border-accent;
+    border-radius:    0px;
+    padding:          0px;
+}
+
+mainbox {
+    background-color: transparent;
+    spacing:          0px;
+    padding:          0px;
+    children:         [ inputbar, message, listview ];
+}
+
+inputbar {
+    background-color: transparent;
+    text-color:       @fg;
+    margin:           10px 10px 0px 10px;
+    padding:          14px 16px;
+    spacing:          12px;
+    border:           1px;
+    border-color:     @border;
+    children:         [ prompt, entry ];
+}
+
+prompt {
+    background-color: transparent;
+    text-color:       @accent;
+    str:              "→";
+    vertical-align:   0.5;
+}
+
+entry {
+    background-color:  transparent;
+    text-color:        @fg-selected;
+    placeholder:       "Search...";
+    placeholder-color: @fg-muted;
+    cursor:            text;
+    cursor-width:      0px;
+    cursor-color:      transparent;
+    blink:             false;
+    vertical-align:    0.5;
+}
+
+message {
+    background-color: transparent;
+    border:           0px 0px 1px 0px;
+    border-color:     @border;
+    padding:          10px 16px;
+}
+
+textbox {
+    background-color: transparent;
+    text-color:       @fg-muted;
+}
+
+listview {
+    background-color: transparent;
+    lines:            10;
+    columns:          1;
+    fixed-height:     true;
+    dynamic:          false;
+    scrollbar:        false;
+    spacing:          2px;
+    padding:          10px;
+    cycle:            true;
+    layout:           vertical;
+}
+
+element {
+    background-color: transparent;
+    text-color:       @fg;
+    padding:          10px 14px;
+    spacing:          14px;
+    border:           0px;
+    border-radius:    0px;
+    cursor:           pointer;
+}
+
+element normal.normal {
+    background-color: transparent;
+    text-color:       @fg;
+}
+
+element normal.urgent {
+    background-color: transparent;
+    text-color:       @urgent;
+}
+
+element normal.active {
+    background-color: transparent;
+    text-color:       @accent;
+}
+
+element selected.normal {
+    background-color: @bg-selected;
+    text-color:       @fg-selected;
+}
+
+element selected.urgent {
+    background-color: @bg-selected;
+    text-color:       @urgent;
+}
+
+element selected.active {
+    background-color: @bg-selected;
+    text-color:       @accent;
+}
+
+element alternate.normal {
+    background-color: transparent;
+    text-color:       @fg;
+}
+
+element alternate.urgent {
+    background-color: transparent;
+    text-color:       @urgent;
+}
+
+element alternate.active {
+    background-color: transparent;
+    text-color:       @accent;
+}
+
+element-text {
+    background-color: transparent;
+    text-color:       inherit;
+    highlight:        none;
+    cursor:           inherit;
+    vertical-align:   0.5;
+}
+
+element-icon {
+    background-color: transparent;
+    size:             1.2em;
+    cursor:           inherit;
+    vertical-align:   0.5;
+}

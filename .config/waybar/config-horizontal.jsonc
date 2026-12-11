@@ -1,0 +1,185 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 21,
+  "margin-left": 4,
+  "margin-right": 4,
+  "spacing": 0,
+  "fixed-center": true,
+  "reload_style_on_change": true,
+
+  "modules-left": [
+    "custom/launcher",
+    "custom/ws1",
+    "custom/ws2",
+    "custom/ws3",
+    "custom/ws4",
+    "custom/ws5"
+  ],
+  "modules-center": [
+    "clock"
+  ],
+  "modules-right": [
+    "pulseaudio",
+    "network",
+    "bluetooth",
+    "backlight",
+    "battery",
+    "tray",
+    "custom/power"
+  ],
+
+  "custom/launcher": {
+    "format": "",
+    "tooltip": false,
+    "cursor": "default",
+    "on-click": "rofi -show drun"
+  },
+
+  "custom/ws1": {
+    "exec": "~/.config/waybar/scripts/ws.sh 1",
+    "return-type": "json",
+    "interval": 0.5,
+    "tooltip": false,
+    "cursor": "default",
+    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 1 })'",
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
+  },
+
+  "custom/ws2": {
+    "exec": "~/.config/waybar/scripts/ws.sh 2",
+    "return-type": "json",
+    "interval": 0.5,
+    "tooltip": false,
+    "cursor": "default",
+    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 2 })'",
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
+  },
+
+  "custom/ws3": {
+    "exec": "~/.config/waybar/scripts/ws.sh 3",
+    "return-type": "json",
+    "interval": 0.5,
+    "tooltip": false,
+    "cursor": "default",
+    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 3 })'",
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
+  },
+
+  "custom/ws4": {
+    "exec": "~/.config/waybar/scripts/ws.sh 4",
+    "return-type": "json",
+    "interval": 0.5,
+    "tooltip": false,
+    "cursor": "default",
+    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 4 })'",
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
+  },
+
+  "custom/ws5": {
+    "exec": "~/.config/waybar/scripts/ws.sh 5",
+    "return-type": "json",
+    "interval": 0.5,
+    "tooltip": false,
+    "cursor": "default",
+    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 5 })'",
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
+  },
+
+  "clock": {
+    "format": "{:%H:%M}",
+    "tooltip-format": "{:%A, %B %d, %Y}",
+    "tooltip": true,
+    "cursor": "default"
+  },
+
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "󰖁 muted",
+    "format-icons": {
+      "default": ["󰕿", "󰖀", "󰕾"]
+    },
+    "scroll-step": 2,
+    "tooltip": false,
+    "cursor": "default",
+    "on-click": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+    "on-click-right": "~/.config/waybar/scripts/audiomenu.sh"
+  },
+
+  "network": {
+    "interval": 3,
+    "format": "{icon}",
+    "format-wifi": "{icon} {essid} {signalStrength}%",
+    "format-ethernet": "󰈀 {ipaddr}",
+    "format-linked": "󰈀 linked",
+    "format-disconnected": "󰤭 off",
+    "format-disabled": "󰤭 off",
+    "format-icons": {
+      "wifi": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+      "ethernet": "󰈀",
+      "disconnected": "󰤭",
+      "linked": "󰈀",
+      "default": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"]
+    },
+    "tooltip": false,
+    "cursor": "default",
+    "on-click": "~/.local/bin/rofi-network",
+    "on-click-right": "nmcli radio wifi toggle"
+  },
+
+  "bluetooth": {
+    "format": "󰂯",
+    "format-on": "󰂯",
+    "format-off": "󰂲 off",
+    "format-connected": "󰂱 {device_alias}",
+    "format-connected-battery": "󰂱 {device_alias}",
+    "format-disabled": "󰂲 off",
+    "format-no-controller": "󰂲",
+    "tooltip": false,
+    "cursor": "default",
+    "on-click": "~/.local/bin/rofi-bluetooth",
+    "on-click-right": "~/.config/waybar/scripts/bt-toggle.sh"
+  },
+
+  "backlight": {
+    "format": "󰃠 {percent}%",
+    "tooltip": false,
+    "cursor": "default",
+    "on-click": "brightnessctl set 100%",
+    "on-click-right": "brightnessctl set 30%"
+  },
+
+  "battery": {
+    "interval": 30,
+    "states": {
+      "warning": 20,
+      "critical": 10
+    },
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-plugged": "󰂄 {capacity}%",
+    "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+    "tooltip": false,
+    "cursor": "default"
+  },
+
+  "tray": {
+    "icon-size": 14,
+    "spacing": 4,
+    "tooltip": false,
+    "cursor": "default"
+  },
+
+  "custom/power": {
+    "format": "󰐥",
+    "tooltip": false,
+    "cursor": "default",
+    "on-click": "~/.config/waybar/scripts/powermenu.sh",
+    "on-click-right": "rofi -show drun"
+  }
+}

@@ -1,0 +1,37 @@
+@define-color window_bg_color rgba(0, 0, 0, 0.9);
+@define-color window_fg_color #ffffff;
+@define-color view_bg_color rgba(0, 0, 0, 0.9);
+@define-color view_fg_color #ffffff;
+@define-color headerbar_bg_color rgba(0, 0, 0, 0.9);
+@define-color headerbar_fg_color #ffffff;
+@define-color sidebar_bg_color rgba(0, 0, 0, 0.9);
+@define-color sidebar_fg_color #ffffff;
+@define-color secondary_sidebar_bg_color rgba(0, 0, 0, 0.9);
+@define-color card_bg_color rgba(0, 0, 0, 0.9);
+@define-color dialog_bg_color rgba(0, 0, 0, 0.9);
+@define-color popover_bg_color rgba(0, 0, 0, 0.9);
+
+:root {
+    --window-bg-color: rgba(0, 0, 0, 0.9);
+    --window-backdrop-color: rgba(0, 0, 0, 0.9);
+    --view-bg-color: rgba(0, 0, 0, 0.9);
+    --headerbar-bg-color: rgba(0, 0, 0, 0.9);
+    --headerbar-backdrop-color: rgba(0, 0, 0, 0.9);
+    --sidebar-bg-color: rgba(0, 0, 0, 0.9);
+    --sidebar-backdrop-color: rgba(0, 0, 0, 0.9);
+    --secondary-sidebar-bg-color: rgba(0, 0, 0, 0.9);
+    --secondary-sidebar-backdrop-color: rgba(0, 0, 0, 0.9);
+    --card-bg-color: rgba(0, 0, 0, 0.9);
+    --dialog-bg-color: rgba(0, 0, 0, 0.9);
+    --popover-bg-color: rgba(0, 0, 0, 0.9);
+}
+
+window,
+window:backdrop {
+    background-color: rgba(0, 0, 0, 0.9);
+    border-radius: 0px;
+}
+
+* {
+    border-radius: 0px;
+}

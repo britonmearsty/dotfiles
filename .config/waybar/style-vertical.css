@@ -1,0 +1,229 @@
+/* Tokyo Night — 21px left rail
+ * Base #1a1b26 · fg #c0caf5 · blue #7aa2f7 · cyan #7dcfff
+ * purple #bb9af7 · green #9ece6a · yellow #e0af68 · orange #ff9e64 · red #f7768e
+ */
+
+* {
+  border: none;
+  border-radius: 0;
+  font-family: "JetBrainsMono Nerd Font Mono", monospace;
+  font-size: 11px;
+  min-height: 0;
+}
+
+window#waybar {
+  background-color: rgba(0,0,0,0); /* BAR_BG */
+  color: #c0caf5;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+tooltip {
+  background-color: #1a1b26;
+  border: 1px solid #414868;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+tooltip label {
+  color: #c0caf5;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.modules-left,
+.modules-center,
+.modules-right {
+  padding: 4px 0;
+}
+
+.modules-center {
+  padding: 0;
+}
+
+#custom-launcher,
+#custom-power,
+#custom-ws1,
+#custom-ws2,
+#custom-ws3,
+#custom-ws4,
+#custom-ws5,
+#clock,
+#pulseaudio,
+#network,
+#bluetooth,
+#backlight,
+#battery {
+  min-width: 19px;
+}
+
+/* --- launcher + power ------------------------------------------------ */
+
+#custom-launcher {
+  padding: 4px 0;
+  font-size: 14px;
+}
+
+#custom-power {
+  padding: 2px 0;
+  min-height: 20px;
+  font-size: 12px;
+}
+
+#custom-launcher {
+  color: #7aa2f7;
+}
+
+#custom-power {
+  color: #f7768e;
+}
+
+#custom-launcher:hover {
+  color: #7dcfff;
+  background-color: #292e42;
+}
+
+#custom-power:hover {
+  color: #1a1b26;
+  background-color: #f7768e;
+}
+
+/* --- vertical workspaces --------------------------------------------- */
+
+#custom-ws1,
+#custom-ws2,
+#custom-ws3,
+#custom-ws4,
+#custom-ws5 {
+  padding: 1px 0;
+  min-height: 18px;
+  font-weight: 700;
+  color: #c0caf5;
+  opacity: 0.3;
+  font-size: 10px;
+}
+
+#custom-ws1.occupied,
+#custom-ws2.occupied,
+#custom-ws3.occupied,
+#custom-ws4.occupied,
+#custom-ws5.occupied {
+  opacity: 0.65;
+  font-size: 11px;
+}
+
+#custom-ws1.active,
+#custom-ws2.active,
+#custom-ws3.active,
+#custom-ws4.active,
+#custom-ws5.active {
+  opacity: 1;
+  font-size: 13px;
+}
+
+#custom-ws1:hover,
+#custom-ws2:hover,
+#custom-ws3:hover,
+#custom-ws4:hover,
+#custom-ws5:hover {
+  background-color: #292e42;
+}
+
+/* --- stacked clock --------------------------------------------------- */
+
+#clock {
+  padding: 4px 0;
+  color: #7dcfff;
+  font-weight: 700;
+}
+
+/* --- tray ------------------------------------------------------------ */
+
+#tray {
+  min-width: 19px;
+  padding: 3px 0;
+}
+
+#tray > widget {
+  padding: 1px 0;
+}
+
+#tray > widget:hover {
+  background-color: #292e42;
+}
+
+/* --- status icons ---------------------------------------------------- */
+
+#pulseaudio,
+#network,
+#bluetooth,
+#backlight,
+#battery {
+  padding: 2px 0;
+  min-height: 20px;
+  font-size: 12px;
+}
+
+#pulseaudio:hover,
+#network:hover,
+#bluetooth:hover,
+#backlight:hover,
+#battery:hover {
+  background-color: #292e42;
+}
+
+#pulseaudio {
+  color: #7aa2f7;
+}
+
+#pulseaudio.muted {
+  color: #565f89;
+}
+
+#network {
+  color: #9ece6a;
+}
+
+#network.disconnected,
+#network.disabled {
+  color: #565f89;
+}
+
+#bluetooth {
+  color: #bb9af7;
+}
+
+#bluetooth.disabled,
+#bluetooth.off {
+  color: #565f89;
+}
+
+#backlight {
+  color: #e0af68;
+}
+
+#battery {
+  color: #9ece6a;
+}
+
+#battery.warning {
+  color: #e0af68;
+}
+
+#battery.critical {
+  color: #f7768e;
+  animation: blink 1s steps(2, start) infinite;
+}
+
+#battery.charging,
+#battery.plugged {
+  color: #9ece6a;
+  animation: none;
+}
+
+@keyframes blink {
+  to {
+    color: #1a1b26;
+    background-color: #f7768e;
+  }
+}
