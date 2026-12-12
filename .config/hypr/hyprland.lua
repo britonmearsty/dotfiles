@@ -281,7 +281,39 @@ local closeWindowBind = hl.bind(mainMod .. " + W", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
 --hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + T", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }), { description = "Toggle fullscreen" })
+hl.bind(mainMod .. " + ALT + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }), {
+  description = "Toggle fake fullscreen (maximized)",
+})
+hl.bind(
+  mainMod .. " + SHIFT + F",
+  hl.dsp.window.fullscreen_state({ internal = 0, client = 2, action = "toggle" }),
+  { description = "Toggle client fullscreen while staying tiled" }
+)
+hl.bind(mainMod .. " + T", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle floating" })
+
+-- Float and pin the active window so it stays visible on every workspace.
+local function toggle_float_pin()
+  local window = hl.get_active_window()
+  if not window then
+    return
+  end
+
+  if window.pinned then
+    hl.dispatch(hl.dsp.window.pin({ action = "toggle", window = window }))
+    if window.floating then
+      hl.dispatch(hl.dsp.window.float({ action = "unset", window = window }))
+    end
+    return
+  end
+
+  if not window.floating then
+    hl.dispatch(hl.dsp.window.float({ action = "set", window = window }))
+  end
+  hl.dispatch(hl.dsp.window.pin({ action = "toggle", window = window }))
+end
+
+hl.bind(mainMod .. " + O", toggle_float_pin, { description = "Float and pin window across workspaces" })
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd("~/.local/bin/powermenu.sh"))
 hl.bind(mainMod .. " + SHIFT + RETURN", hl.dsp.exec_cmd(browser))
@@ -299,6 +331,16 @@ hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
+
+-- Swap the active window with its neighbor, or move it in that direction
+for _, dir in ipairs({ "left", "right", "up", "down" }) do
+  hl.bind(mainMod .. " + SHIFT + " .. dir, hl.dsp.window.swap({ direction = dir }), {
+    description = "Swap window " .. dir,
+  })
+  hl.bind(mainMod .. " + ALT + " .. dir, hl.dsp.window.move({ direction = dir }), {
+    description = "Move window " .. dir,
+  })
+end
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
@@ -363,6 +405,29 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 --------------------------------
 
 -- See https://wiki.hypr.land/configuring/core/rules/
+
+-- Floating windows: fixed size, centered on their monitor.
+local FLOAT_WIDTH = 900
+local FLOAT_HEIGHT = 600
+
+local function apply_float_geometry(window)
+  if not window or not window.floating then
+    return
+  end
+
+  hl.dispatch(hl.dsp.window.resize({ x = FLOAT_WIDTH, y = FLOAT_HEIGHT, window = window }))
+  hl.dispatch(hl.dsp.window.center({ window = window }))
+end
+
+hl.on("window.update_state", function(window, changes)
+  if window and changes and changes.float == true then
+    apply_float_geometry(window)
+  end
+end)
+
+hl.on("window.open", function(window)
+  apply_float_geometry(window)
+end)
 
 -- Example window rules that are useful
 
