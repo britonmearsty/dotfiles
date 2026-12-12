@@ -55,4 +55,3 @@ export PATH="$HOME/.cargo/bin:$PATH"
 export PATH=$PATH:/home/briton/.spicetify
 autoload bashcompinit
 bashcompinit
-source "/home/briton/.local/share/bash-completion/completions/am"

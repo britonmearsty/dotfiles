@@ -4,9 +4,11 @@ set -euo pipefail
 DOTFILES="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 TARGET_HOME="$HOME"
+TARGET_USER="$(id -un)"
 if [ -n "${SUDO_USER:-}" ] && [ "${SUDO_USER}" != "root" ]; then
   TARGET_HOME="$(getent passwd "${SUDO_USER}" | cut -d: -f6)"
   [ -n "$TARGET_HOME" ] || TARGET_HOME="$HOME"
+  TARGET_USER="$SUDO_USER"
 fi
 
 link() {
@@ -47,6 +49,31 @@ copy_system() {
   echo "copy    $src -> $dst"
 }
 
+set_preferences() {
+  # Tell the desktop/portals/libadwaita apps that the system prefers a dark theme.
+  if ! command -v gsettings >/dev/null 2>&1; then
+    echo "skip    dark mode preference (gsettings not found)"
+    return
+  fi
+
+  local uid bus
+  uid="$(id -u "$TARGET_USER" 2>/dev/null || id -u)"
+  bus="unix:path=/run/user/$uid/bus"
+
+  # Run as the target user when this script is invoked through sudo.
+  local -a run=()
+  if [ "${EUID:-$(id -u)}" -eq 0 ] && [ "$TARGET_USER" != "root" ]; then
+    run=(runuser -u "$TARGET_USER" --)
+  fi
+
+  if "${run[@]}" env HOME="$TARGET_HOME" DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-$bus}" \
+       gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'; then
+    echo "set     org.gnome.desktop.interface color-scheme = prefer-dark"
+  else
+    echo "warn    could not set dark mode preference"
+  fi
+}
+
 install_user() {
   # ~/.config/<name> -> dotfiles/.config/<name>
   if [ -d "$DOTFILES/.config" ]; then
@@ -66,6 +93,8 @@ install_user() {
       link "$src" "$TARGET_HOME/$name"
     done
   fi
+
+  set_preferences
 }
 
 install_system() {
