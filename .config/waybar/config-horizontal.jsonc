@@ -37,7 +37,7 @@
   },
 
   "custom/ws1": {
-    "exec": "~/.config/waybar/scripts/ws.sh 1",
+    "exec": "~/.local/bin/ws.sh 1",
     "return-type": "json",
     "interval": 0.5,
     "tooltip": false,
@@ -48,7 +48,7 @@
   },
 
   "custom/ws2": {
-    "exec": "~/.config/waybar/scripts/ws.sh 2",
+    "exec": "~/.local/bin/ws.sh 2",
     "return-type": "json",
     "interval": 0.5,
     "tooltip": false,
@@ -59,7 +59,7 @@
   },
 
   "custom/ws3": {
-    "exec": "~/.config/waybar/scripts/ws.sh 3",
+    "exec": "~/.local/bin/ws.sh 3",
     "return-type": "json",
     "interval": 0.5,
     "tooltip": false,
@@ -70,7 +70,7 @@
   },
 
   "custom/ws4": {
-    "exec": "~/.config/waybar/scripts/ws.sh 4",
+    "exec": "~/.local/bin/ws.sh 4",
     "return-type": "json",
     "interval": 0.5,
     "tooltip": false,
@@ -81,7 +81,7 @@
   },
 
   "custom/ws5": {
-    "exec": "~/.config/waybar/scripts/ws.sh 5",
+    "exec": "~/.local/bin/ws.sh 5",
     "return-type": "json",
     "interval": 0.5,
     "tooltip": false,
@@ -108,7 +108,7 @@
     "tooltip": false,
     "cursor": "default",
     "on-click": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
-    "on-click-right": "~/.config/waybar/scripts/audiomenu.sh"
+    "on-click-right": "~/.local/bin/audiomenu.sh"
   },
 
   "network": {
@@ -143,7 +143,7 @@
     "tooltip": false,
     "cursor": "default",
     "on-click": "~/.local/bin/rofi-bluetooth",
-    "on-click-right": "~/.config/waybar/scripts/bt-toggle.sh"
+    "on-click-right": "~/.local/bin/bt-toggle.sh"
   },
 
   "backlight": {
@@ -179,7 +179,7 @@
     "format": "󰐥",
     "tooltip": false,
     "cursor": "default",
-    "on-click": "~/.config/waybar/scripts/powermenu.sh",
+    "on-click": "~/.local/bin/powermenu.sh",
     "on-click-right": "rofi -show drun"
   }
 }

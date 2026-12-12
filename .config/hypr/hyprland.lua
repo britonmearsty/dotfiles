@@ -283,11 +283,11 @@ local closeWindowBind = hl.bind(mainMod .. " + W", hl.dsp.window.close())
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + T", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(menu))
-hl.bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd("~/.config/waybar/scripts/powermenu.sh"))
+hl.bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd("~/.local/bin/powermenu.sh"))
 hl.bind(mainMod .. " + SHIFT + RETURN", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + ALT + SPACE", hl.dsp.exec_cmd("rofi -show run"))
 hl.bind(mainMod .. " + ALT + W", hl.dsp.exec_cmd("rofi -show window"))
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("~/.config/waybar/scripts/bar-settings.sh"))
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("~/.local/bin/bar-settings.sh"))
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("~/.local/bin/rofi-network"))
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("~/.local/bin/rofi-bluetooth"))
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.local/bin/rofi-wallpaper"))
@@ -323,17 +323,17 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind(
   "XF86AudioRaiseVolume",
-  hl.dsp.exec_cmd("~/.config/quickshell/osd/notify-osd.sh volume-up"),
+  hl.dsp.exec_cmd("~/.local/bin/notify-osd.sh volume-up"),
   { locked = true, repeating = true }
 )
 hl.bind(
   "XF86AudioLowerVolume",
-  hl.dsp.exec_cmd("~/.config/quickshell/osd/notify-osd.sh volume-down"),
+  hl.dsp.exec_cmd("~/.local/bin/notify-osd.sh volume-down"),
   { locked = true, repeating = true }
 )
 hl.bind(
   "XF86AudioMute",
-  hl.dsp.exec_cmd("~/.config/quickshell/osd/notify-osd.sh mute"),
+  hl.dsp.exec_cmd("~/.local/bin/notify-osd.sh mute"),
   { locked = true, repeating = true }
 )
 hl.bind(
@@ -343,12 +343,12 @@ hl.bind(
 )
 hl.bind(
   "XF86MonBrightnessUp",
-  hl.dsp.exec_cmd("~/.config/quickshell/osd/notify-osd.sh brightness-up"),
+  hl.dsp.exec_cmd("~/.local/bin/notify-osd.sh brightness-up"),
   { locked = true, repeating = true }
 )
 hl.bind(
   "XF86MonBrightnessDown",
-  hl.dsp.exec_cmd("~/.config/quickshell/osd/notify-osd.sh brightness-down"),
+  hl.dsp.exec_cmd("~/.local/bin/notify-osd.sh brightness-down"),
   { locked = true, repeating = true }
 )
 

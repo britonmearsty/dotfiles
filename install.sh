@@ -94,6 +94,15 @@ install_user() {
     done
   fi
 
+  # ~/.local/bin/<name> -> dotfiles/scripts/<name> (global commands)
+  if [ -d "$DOTFILES/scripts" ]; then
+    mkdir -p "$TARGET_HOME/.local/bin"
+    for src in "$DOTFILES/scripts"/*; do
+      [ -f "$src" ] || continue
+      link "$src" "$TARGET_HOME/.local/bin/$(basename -- "$src")"
+    done
+  fi
+
   set_preferences
 }
 
