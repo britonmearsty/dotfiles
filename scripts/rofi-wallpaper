@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Rofi wallpaper picker for the awww daemon.
+# Override the folder with WALLPAPER_DIR=/path/to/wallpapers.
+set -euo pipefail
+
+ROFI=(rofi -dmenu -i -no-custom -no-show-icons -p "Wallpaper")
+
+die() {
+  if command -v rofi >/dev/null 2>&1; then
+    rofi -e "$*" >/dev/null 2>&1 || true
+  else
+    printf 'error: %s\n' "$*" >&2
+  fi
+  exit 1
+}
+
+notify() {
+  command -v notify-send >/dev/null 2>&1 &&
+    notify-send -a Wallpaper "$*" >/dev/null 2>&1 || true
+}
+
+command -v awww >/dev/null 2>&1 || die "awww not found."
+command -v awww-daemon >/dev/null 2>&1 || die "awww-daemon not found."
+
+find_images() {
+  local dir=$1
+  shift
+  find "$dir" -maxdepth 1 -type f \
+    \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \
+    -o -iname '*.webp' -o -iname '*.gif' -o -iname '*.bmp' \) \
+    "$@" 2>/dev/null
+}
+
+has_images() {
+  [[ -n "$(find_images "$1" -print -quit)" ]]
+}
+
+dir=${WALLPAPER_DIR:-}
+[[ "$dir" == "~/"* ]] && dir="$HOME/${dir#\~/}"
+
+if [[ -z "$dir" ]]; then
+  for candidate in \
+    "$HOME/Pictures/wallpapers" \
+    "$HOME/Pictures/Wallpapers" \
+    "$HOME/Wallpapers" \
+    "$HOME/wallpapers" \
+    "$HOME/Pictures" \
+    "$HOME/.local/share/backgrounds" \
+    "/usr/share/backgrounds"; do
+    if [[ -d "$candidate" ]] && has_images "$candidate"; then
+      dir=$candidate
+      break
+    fi
+  done
+fi
+[[ -n "$dir" && -d "$dir" ]] || die "No wallpaper folder found. Set WALLPAPER_DIR."
+
+declare -a files=()
+mapfile -d '' files < <(find_images "$dir" -print0 | sort -z)
+((${#files[@]})) || die "No images found in $dir."
+
+current=$(awww query 2>/dev/null | sed -n 's/.*image: //p' | head -n 1 || true)
+current_real=""
+if [[ -n "$current" ]]; then
+  current_real=$(realpath -m -- "$current" 2>/dev/null || printf '%s' "$current")
+fi
+
+labels=()
+actions=()
+
+labels+=("󰒲  Random wallpaper")
+actions+=("__random__")
+
+for file in "${files[@]}"; do
+  name=${file##*/}
+  mark=""
+  if [[ -n "$current_real" ]]; then
+    file_real=$(realpath -m -- "$file" 2>/dev/null || printf '%s' "$file")
+    [[ "$file_real" == "$current_real" ]] && mark="  ✓"
+  fi
+  labels+=("󰋩  $name$mark")
+  actions+=("$file")
+done
+
+chosen=$(printf '%s\n' "${labels[@]}" | "${ROFI[@]}") || exit 0
+[[ -n "$chosen" ]] || exit 0
+
+image=""
+for i in "${!labels[@]}"; do
+  if [[ "${labels[$i]}" == "$chosen" ]]; then
+    image=${actions[$i]}
+    break
+  fi
+done
+[[ -n "$image" ]] || exit 0
+
+if [[ "$image" == "__random__" ]]; then
+  image=${files[RANDOM % ${#files[@]}]}
+fi
+
+# Start the daemon if Hyprland's autostart did not.
+if ! awww query >/dev/null 2>&1; then
+  awww-daemon >/dev/null 2>&1 &
+  for _ in {1..30}; do
+    awww query >/dev/null 2>&1 && break
+    sleep 0.1
+  done
+fi
+
+awww img --transition-type any --transition-duration 1 -- "$image" >/dev/null 2>&1 ||
+  die "Could not set wallpaper: ${image##*/}"
+
+notify "Wallpaper: ${image##*/}"

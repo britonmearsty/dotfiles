@@ -1,0 +1,206 @@
+#!/usr/bin/env bash
+# Rofi NetworkManager menu: toggle Wi-Fi, rescan, connect/disconnect.
+set -euo pipefail
+
+ROFI=(rofi -dmenu -i -no-custom -no-show-icons -p "Network")
+
+die() {
+  if command -v rofi >/dev/null 2>&1; then
+    rofi -e "$*" >/dev/null 2>&1 || true
+  else
+    printf 'error: %s\n' "$*" >&2
+  fi
+  exit 1
+}
+
+notify() {
+  command -v notify-send >/dev/null 2>&1 &&
+    notify-send -a Network "$*" >/dev/null 2>&1 || true
+}
+
+command -v nmcli >/dev/null 2>&1 || die "nmcli not found (install NetworkManager)."
+nmcli general status >/dev/null 2>&1 || die "NetworkManager is not running."
+
+# The first pass uses the cached scan; if it is empty we rescan once.
+rescan=no
+[[ "${1:-}" == "--rescan" ]] && rescan=yes
+
+wifi_radio=$(nmcli radio wifi 2>/dev/null || printf 'disabled')
+wifi_on=false
+[[ "$wifi_radio" == "enabled" ]] && wifi_on=true
+
+wifi_dev=$(nmcli -t -f DEVICE,TYPE device status 2>/dev/null |
+  awk -F: '$2 == "wifi" { print $1; exit }')
+
+declare -a order=()
+declare -A best_sig=() best_use=() best_sec=()
+active_ssid=""
+
+commit_network() {
+  [[ -n "$ssid" ]] || return 0
+  local s=${sig:-0}
+  [[ "$s" =~ ^[0-9]+$ ]] || s=0
+
+  if [[ -z "${best_sig[$ssid]+x}" ]]; then
+    order+=("$ssid")
+    best_sig[$ssid]=$s
+    best_use[$ssid]=$use
+    best_sec[$ssid]=$sec
+  else
+    [[ "$use" == "*" ]] && best_use[$ssid]="*"
+    if ((s > ${best_sig[$ssid]})); then
+      best_sig[$ssid]=$s
+      best_sec[$ssid]=$sec
+    fi
+  fi
+
+  [[ "$use" == "*" ]] && active_ssid=$ssid
+  ssid=""
+}
+
+# nmcli's multiline format puts each field on its own line (SSIDs may safely
+# contain colons). A new IN-USE line starts the next access point.
+use="" ssid="" sec="" sig=""
+while IFS= read -r line || [[ -n "$line" ]]; do
+  if [[ -z "$line" ]]; then
+    commit_network
+    use="" sec="" sig=""
+    continue
+  fi
+  key=${line%%:*}
+  val=${line#*:}
+  case "$key" in
+    IN-USE)
+      if [[ -n "$ssid" ]]; then
+        commit_network
+        use="" sec="" sig=""
+      fi
+      use=$val
+      ;;
+    SSID) ssid=$val ;;
+    SECURITY) sec=$val ;;
+    SIGNAL) sig=$val ;;
+  esac
+done <<< "$(
+  nmcli -t -m multiline -f IN-USE,SSID,SECURITY,SIGNAL device wifi list \
+    --rescan "$rescan" 2>/dev/null || true
+)"
+commit_network
+
+# Fallback in case the connected SSID is not present in the cached scan.
+if [[ -z "$active_ssid" && "$wifi_on" == true ]]; then
+  active_ssid=$(nmcli -t -f ACTIVE,SSID device wifi 2>/dev/null |
+    sed -n 's/^yes://p' | head -n 1 || true)
+fi
+
+if [[ "$rescan" == "no" && "$wifi_on" == true && ${#order[@]} -eq 0 ]]; then
+  exec "$0" --rescan
+fi
+
+signal_glyph() {
+  local s=$1
+  if ((s >= 75)); then printf '󰤨'
+  elif ((s >= 50)); then printf '󰤥'
+  elif ((s >= 25)); then printf '󰤢'
+  else printf '󰤟'
+  fi
+}
+
+labels=()
+actions=()
+
+if [[ "$wifi_on" == true ]]; then
+  labels+=("󰖩  Wi-Fi on  —  turn off")
+  actions+=("wifi-off")
+else
+  labels+=("󰖩  Wi-Fi off  —  turn on")
+  actions+=("wifi-on")
+fi
+
+if [[ -n "$active_ssid" ]]; then
+  labels+=("󰅖  Disconnect: $active_ssid")
+  actions+=("disconnect")
+fi
+
+labels+=("󰑓  Rescan")
+actions+=("rescan")
+
+# Connected network first, then strongest signal.
+if ((${#order[@]})); then
+  mapfile -t order < <(
+    for ssid in "${order[@]}"; do
+      priority=1
+      [[ "${best_use[$ssid]}" == "*" ]] && priority=0
+      printf '%s\t%s\t%s\n' "$priority" "${best_sig[$ssid]}" "$ssid"
+    done | sort -t$'\t' -k1,1n -k2,2nr | cut -f3-
+  )
+fi
+
+for ssid in "${order[@]}"; do
+  s=${best_sig[$ssid]}
+  lock=""
+  [[ -n "${best_sec[$ssid]}" && "${best_sec[$ssid]}" != "--" ]] && lock=" 󰌾"
+  mark=""
+  [[ "${best_use[$ssid]}" == "*" ]] && mark="  ✓"
+  labels+=("$(signal_glyph "$s")  $ssid  ${s}%${lock}${mark}")
+  actions+=("connect:$ssid")
+done
+
+chosen=$(printf '%s\n' "${labels[@]}" | "${ROFI[@]}") || exit 0
+[[ -n "$chosen" ]] || exit 0
+
+action=""
+for i in "${!labels[@]}"; do
+  if [[ "${labels[$i]}" == "$chosen" ]]; then
+    action=${actions[$i]}
+    break
+  fi
+done
+[[ -n "$action" ]] || exit 0
+
+connect_to() {
+  local ssid=$1 pass
+
+  if [[ "$wifi_on" != true ]]; then
+    nmcli radio wifi on >/dev/null 2>&1 || die "Could not turn Wi-Fi on."
+    sleep 1
+  fi
+
+  if nmcli --wait 20 device wifi connect "$ssid" >/dev/null 2>&1; then
+    notify "Connected to $ssid"
+    return 0
+  fi
+
+  # Unknown network (or missing secret): ask for the password.
+  pass=$(rofi -dmenu -password -p "Password for $ssid") || exit 0
+  [[ -n "$pass" ]] || exit 0
+  if nmcli --wait 20 device wifi connect "$ssid" password "$pass" >/dev/null 2>&1; then
+    notify "Connected to $ssid"
+  else
+    die "Could not connect to $ssid."
+  fi
+}
+
+case "$action" in
+  wifi-on)
+    nmcli radio wifi on >/dev/null 2>&1 || die "Could not turn Wi-Fi on."
+    exec "$0" --rescan
+    ;;
+  wifi-off)
+    nmcli radio wifi off >/dev/null 2>&1 || die "Could not turn Wi-Fi off."
+    ;;
+  rescan)
+    exec "$0" --rescan
+    ;;
+  disconnect)
+    [[ -n "$wifi_dev" ]] || die "No Wi-Fi device found."
+    nmcli device disconnect "$wifi_dev" >/dev/null 2>&1 ||
+      die "Could not disconnect."
+    notify "Disconnected from $active_ssid"
+    ;;
+  connect:*)
+    target=${action#connect:}
+    [[ "$target" == "$active_ssid" ]] && exit 0
+    connect_to "$target"
+    ;;
+esac

@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# Rofi Bluetooth menu: toggle power, scan, connect/disconnect/pair devices.
+set -euo pipefail
+
+ROFI=(rofi -dmenu -i -no-custom -no-show-icons -p "Bluetooth")
+
+die() {
+  if command -v rofi >/dev/null 2>&1; then
+    rofi -e "$*" >/dev/null 2>&1 || true
+  else
+    printf 'error: %s\n' "$*" >&2
+  fi
+  exit 1
+}
+
+notify() {
+  command -v notify-send >/dev/null 2>&1 &&
+    notify-send -a Bluetooth "$*" >/dev/null 2>&1 || true
+}
+
+command -v bluetoothctl >/dev/null 2>&1 ||
+  die "bluetoothctl not found (install bluez)."
+controller=$(bluetoothctl show 2>/dev/null) ||
+  die "Bluetooth daemon is not available."
+
+powered=false
+grep -q 'Powered: yes' <<< "$controller" && powered=true
+
+labels=()
+actions=()
+
+if [[ "$powered" == true ]]; then
+  labels+=("󰂯  Bluetooth on  —  turn off")
+  actions+=("power-off")
+  labels+=("󰑓  Scan for devices (10s)")
+  actions+=("scan")
+else
+  labels+=("󰂲  Bluetooth off  —  turn on")
+  actions+=("power-on")
+fi
+
+declare -A dev_name=() dev_paired=() dev_connected=()
+declare -a connected_macs=() paired_macs=() order=()
+
+if [[ "$powered" == true ]]; then
+  while read -r _ mac _rest; do
+    [[ -n "${mac:-}" ]] && connected_macs+=("$mac")
+  done < <(bluetoothctl devices Connected 2>/dev/null || true)
+
+  while read -r _ mac _rest; do
+    [[ -n "${mac:-}" ]] && paired_macs+=("$mac")
+  done < <(bluetoothctl devices Paired 2>/dev/null || true)
+
+  declare -A is_connected=() is_paired=()
+  for mac in "${connected_macs[@]}"; do is_connected[$mac]=1; done
+  for mac in "${paired_macs[@]}"; do is_paired[$mac]=1; done
+
+  while read -r _ mac name; do
+    [[ -n "${mac:-}" ]] || continue
+    name=${name:-$mac}
+    dev_name[$mac]=$name
+    dev_paired[$mac]=false
+    dev_connected[$mac]=false
+    [[ -n "${is_paired[$mac]+x}" ]] && dev_paired[$mac]=true
+    [[ -n "${is_connected[$mac]+x}" ]] && dev_connected[$mac]=true
+    order+=("$mac")
+  done < <(bluetoothctl devices 2>/dev/null || true)
+
+  # Connected first, then paired, then alphabetical.
+  if ((${#order[@]})); then
+    mapfile -t order < <(
+      for mac in "${order[@]}"; do
+        priority=2
+        [[ "${dev_paired[$mac]}" == true ]] && priority=1
+        [[ "${dev_connected[$mac]}" == true ]] && priority=0
+        printf '%s\t%s\t%s\n' "$priority" "${dev_name[$mac]}" "$mac"
+      done | sort -t$'\t' -k1,1n -k2,2f | cut -f3-
+    )
+  fi
+
+  for mac in "${order[@]}"; do
+    name=${dev_name[$mac]}
+    state="  new"
+    [[ "${dev_paired[$mac]}" == true ]] && state="  paired"
+    [[ "${dev_connected[$mac]}" == true ]] && state="  ✓ connected"
+    labels+=("󰂱  $name  [$mac]$state")
+    actions+=("device:$mac")
+  done
+fi
+
+chosen=$(printf '%s\n' "${labels[@]}" | "${ROFI[@]}") || exit 0
+[[ -n "$chosen" ]] || exit 0
+
+action=""
+for i in "${!labels[@]}"; do
+  if [[ "${labels[$i]}" == "$chosen" ]]; then
+    action=${actions[$i]}
+    break
+  fi
+done
+[[ -n "$action" ]] || exit 0
+
+case "$action" in
+  power-on)
+    bluetoothctl power on >/dev/null 2>&1 || die "Could not power Bluetooth on."
+    exec "$0"
+    ;;
+  power-off)
+    bluetoothctl power off >/dev/null 2>&1 || die "Could not power Bluetooth off."
+    ;;
+  scan)
+    notify "Scanning for Bluetooth devices…"
+    timeout 15 bluetoothctl --timeout 10 scan on >/dev/null 2>&1 || true
+    exec "$0"
+    ;;
+  device:*)
+    mac=${action#device:}
+    name=${dev_name[$mac]:-$mac}
+    [[ "$powered" == true ]] || die "Bluetooth is off."
+
+    if [[ "${dev_connected[$mac]:-false}" == true ]]; then
+      timeout 20 bluetoothctl disconnect "$mac" >/dev/null 2>&1 ||
+        die "Could not disconnect from $name."
+      notify "Disconnected from $name"
+    elif [[ "${dev_paired[$mac]:-false}" == true ]]; then
+      timeout 20 bluetoothctl connect "$mac" >/dev/null 2>&1 ||
+        die "Could not connect to $name."
+      notify "Connected to $name"
+    else
+      timeout 30 bluetoothctl pair "$mac" >/dev/null 2>&1 ||
+        die "Could not pair with $name."
+      bluetoothctl trust "$mac" >/dev/null 2>&1 || true
+      if timeout 20 bluetoothctl connect "$mac" >/dev/null 2>&1; then
+        notify "Paired and connected to $name"
+      else
+        die "Paired with $name, but could not connect."
+      fi
+    fi
+    ;;
+esac
