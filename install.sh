@@ -16,8 +16,6 @@ fi
 
 APPS_FILE="$TARGET_HOME/.config/hypr/apps.lua"
 AUR_HELPER=""
-AUR_CHOICE=""
-INSTALL_MODE=""
 
 # --- output theme -----------------------------------------------------------
 
@@ -35,11 +33,10 @@ if (( C_COLOR )); then
   C_GREEN=$'\033[32m'
   C_YELLOW=$'\033[33m'
   C_RED=$'\033[31m'
-  C_MAGENTA=$'\033[35m'
 else
   C_RESET='' C_BOLD='' C_DIM=''
   C_BLUE='' C_CYAN='' C_GREEN=''
-  C_YELLOW='' C_RED='' C_MAGENTA=''
+  C_YELLOW='' C_RED=''
 fi
 
 if [[ "${LC_ALL:-${LC_CTYPE:-${LANG:-}}}" == *[Uu][Tt][Ff]* || "${LC_ALL:-${LC_CTYPE:-${LANG:-}}}" == *[Uu][Tt][Ff]8 ]]; then
@@ -81,46 +78,30 @@ banner() {
   printf '%s╰%s╯%s\n' "$C_CYAN" "$line" "$C_RESET"
 }
 
-option_line() {
-  local index="$1" name="$2" id="$3" primary="$4"
-  local color="$C_DIM" marker=' '
-  if [ "$id" = "$primary" ]; then
-    color="$C_GREEN" marker='*'
-  fi
-  printf '  %s%s%s %2d) %s%-26s%s %s%s%s\n' \
-    "$color" "$marker" "$C_RESET" "$index" "$C_BOLD" "$name" "$C_RESET" "$C_DIM" "$id" "$C_RESET"
-}
-
 finish() {
-  printf '\n%s%s Cheruu Installer · Done.%s  %smode: %s  ·  target: %s  ·  selected: %d%s\n' \
-    "$C_GREEN" "$C_BOLD" "$C_RESET" "$C_DIM" "${INSTALL_MODE:-software}" "$TARGET_HOME" "${#SELECTED[@]}" "$C_RESET"
+  printf '\n%s%s Cheruu Installer · Done.%s  %srepo: %d  ·  aur: %d  ·  skipped: %d  ·  target: %s%s\n' \
+    "$C_GREEN" "$C_BOLD" "$C_RESET" "$C_DIM" \
+    "${#INSTALL_REPO[@]}" "${#INSTALL_AUR[@]}" "${#SKIP[@]}" "$TARGET_HOME" "$C_RESET"
 }
 
 usage() {
   cat <<EOF
 Cheruu Installer
 
-Usage: $0 [--fresh] [--software ID|CATEGORY ...]
+Usage: $0 [--fresh] [--skip PKG[,PKG...]]
 
   (no flags)        Link dotfiles into $TARGET_HOME
-  --fresh           Link dotfiles, install system files, set up yay/paru,
-                    select software, install it, enable the related
-                    system/user services, then apply preferences
-  --software ...    Install only the listed software IDs or categories
-                    (a category installs every option in it)
-  -h, --help        Show this help and the available software
+  --fresh           Link dotfiles, install every package listed in
+                    $MANIFEST (you may skip some), install the SDDM
+                    system files, enable the matching services, and
+                    apply preferences
+  --skip pkgs       Non-interactive --fresh that skips the named packages
+                    (repo or AUR names, comma-separated)
+  -h, --help        Show this help and the full package list
 
---fresh first asks: 1) default = every category's recommended option (*),
-                    2) manual = pick software category by category.
-Manual prompts accept multiple choices: "1,3", "all", Enter for the primary.
-Colors are used only on a TTY; set NO_COLOR=1 to disable them.
-
-Service enablement: when a selected package provides one, the matching
-systemd unit is enabled (sddm, NetworkManager, bluetooth, ufw, ...), the
-graphical target is set when a display manager is chosen, and zsh becomes
-the login shell when the zsh option is picked.
-
-Software choices live in $MANIFEST.
+The manifest holds the exact package set this system uses; there are no
+categories or alternatives. During --fresh the whole list is shown and you
+can enter numbers or package names to skip; pressing Enter installs all.
 EOF
 }
 
@@ -135,30 +116,9 @@ pacman_cmd() {
 }
 
 sudo_prompt_ok() {
-  # Refresh the sudo timestamp once (interactive prompt when needed) so the
-  # later pacman/systemctl calls never fail mid-install.
   [ "$(id -u)" -eq 0 ] && return 0
   command -v sudo >/dev/null 2>&1 || return 1
   sudo -v >/dev/null 2>&1
-}
-
-require_sudo_for_packages() {
-  if sudo_prompt_ok; then
-    return 0
-  fi
-  warn "sudo credentials are required to install repository packages."
-  warn "run the installer in a terminal (sudo will prompt), or configure"
-  warn "passwordless sudo; skipping repository package installation."
-  return 1
-}
-
-as_target_user() {
-  # Run a command as TARGET_USER with its runtime dir set (for --user units).
-  if [ "$(id -u)" -eq 0 ] && [ "$TARGET_USER" != "root" ]; then
-    runuser -u "$TARGET_USER" -- env HOME="$TARGET_HOME" XDG_RUNTIME_DIR="/run/user/$TARGET_UID" "$@"
-  else
-    env HOME="$TARGET_HOME" "$@"
-  fi
 }
 
 # --- file helpers -----------------------------------------------------------
@@ -186,7 +146,6 @@ link() {
 }
 
 copy_user_tree() {
-  # Copy (not link) a directory whose contents are mutated at runtime.
   local src="$1" dst="$2"
   mkdir -p "$dst"
   if [ -d "$src" ]; then
@@ -198,7 +157,6 @@ copy_user_tree() {
 }
 
 render_file() {
-  # Render a repo template into the target home, replacing __HOME__.
   local src="$1" dst="$2"
   [ -f "$src" ] || return 0
   mkdir -p "$(dirname -- "$dst")"
@@ -262,8 +220,6 @@ set_preferences() {
 
 # --- user files -------------------------------------------------------------
 
-# Config directories whose files are rewritten by runtime scripts must be
-# copied instead of symlinked, so the repo tree never gets dirtied.
 MUTABLE_CONFIG_DIRS="waybar qt6ct"
 
 install_user() {
@@ -345,7 +301,7 @@ install_system() {
   fi
 }
 
-# --- software manifest ------------------------------------------------------
+# --- manifest ---------------------------------------------------------------
 
 ensure_python() {
   command -v python3 >/dev/null 2>&1 && return 0
@@ -364,200 +320,155 @@ ensure_python() {
   command -v python3 >/dev/null 2>&1 || { echo "error: python3 is required to read $MANIFEST" >&2; exit 1; }
 }
 
-require_python() {
+require_manifest() {
   ensure_python
   [ -f "$MANIFEST" ] || { echo "error: missing $MANIFEST" >&2; exit 1; }
 }
 
-list_software() {
-  require_python
-  python3 - "$MANIFEST" <<'PY'
-import json, sys
-data = json.load(open(sys.argv[1]))
-for c in data["categories"]:
-    print(f'{c["id"]} ({c["name"]})')
-    for s in c["software"]:
-        mark = "*" if s["id"] == c["primary"] else " "
-        aur = ",".join(s.get("aur", []))
-        extra = f" [aur: {aur}]" if aur else ""
-        print(f'  {mark} {s["id"]:<16} {s["name"]}{extra}')
-PY
-}
+declare -a MANIFEST_REPO=() MANIFEST_AUR=()
+declare -a INSTALL_REPO=() INSTALL_AUR=()
+declare -A SKIP=()
 
-declare -A CATEGORY_NAME CATEGORY_PRIMARY CATEGORY_OPTIONS
-declare -A OPTION_NAME OPTION_CATEGORY OPTION_REPO OPTION_AUR
-declare -a CATEGORIES=()
-declare -a SELECTED=()
-
-load_software() {
-  require_python
-  local cat catname primary opt optname repo aur
-  while IFS='|' read -r cat catname primary opt optname repo aur; do
-    [ -n "$cat" ] || continue
-    if [ -z "${CATEGORY_NAME[$cat]:-}" ]; then
-      CATEGORIES+=("$cat")
-    fi
-    CATEGORY_NAME["$cat"]="$catname"
-    CATEGORY_PRIMARY["$cat"]="$primary"
-    OPTION_CATEGORY["$opt"]="$cat"
-    OPTION_NAME["$opt"]="$optname"
-    OPTION_REPO["$opt"]="$repo"
-    OPTION_AUR["$opt"]="$aur"
-    CATEGORY_OPTIONS["$cat"]="${CATEGORY_OPTIONS[$cat]:-} $opt"
+load_manifest() {
+  require_manifest
+  local kind pkg
+  MANIFEST_REPO=()
+  MANIFEST_AUR=()
+  while IFS='|' read -r kind pkg; do
+    [ -n "$pkg" ] || continue
+    case "$kind" in
+      repo) MANIFEST_REPO+=("$pkg") ;;
+      aur)  MANIFEST_AUR+=("$pkg") ;;
+    esac
   done < <(python3 - "$MANIFEST" <<'PY'
 import json, sys
 data = json.load(open(sys.argv[1]))
-for c in data["categories"]:
-    for s in c["software"]:
-        print("|".join((c["id"], c["name"], c["primary"], s["id"], s["name"],
-                        ",".join(s.get("repo", [])), ",".join(s.get("aur", [])))))
+for pkg in data.get("packages", {}).get("repo", []):
+    print("repo|%s" % pkg)
+for pkg in data.get("packages", {}).get("aur", []):
+    print("aur|%s" % pkg)
 PY
   )
 }
 
-add_selection() {
-  local id="$1"
-  local seen
-  for seen in "${SELECTED[@]:-}"; do
-    [ "$seen" = "$id" ] && return
-  done
-  SELECTED+=("$id")
-}
-
-prompt_install_mode() {
-  section "Installation mode"
-  option_line 1 'Default - recommended option in every category' default default
-  option_line 2 'Manual - pick software category by category' manual default
-  local answer=""
-  if read -r -p "  ${C_CYAN}Choose${C_RESET} 1-2 [default: 1]: " answer 2>/dev/null </dev/tty; then
-    :
-  else
-    log "  non-interactive; using default"
-  fi
-  case "$answer" in
-    2|manual|Manual|MANUAL) INSTALL_MODE="manual" ;;
-    *) INSTALL_MODE="default" ;;
-  esac
-  log "installation mode: $INSTALL_MODE"
-}
-
-select_defaults() {
-  local cat
-  for cat in "${CATEGORIES[@]}"; do
-    add_selection "${CATEGORY_PRIMARY[$cat]}"
-  done
-}
-
-prompt_software() {
-  local cat i opt answer default_index token
-  local -a opts=() tokens=() picks=()
-  for cat in "${CATEGORIES[@]}"; do
-    opts=()
-    local primary="${CATEGORY_PRIMARY[$cat]}"
-    # shellcheck disable=SC2206
-    opts=(${CATEGORY_OPTIONS[$cat]:-})
-    [ "${#opts[@]}" -gt 0 ] || continue
-
-    section "${CATEGORY_NAME[$cat]} [$cat]"
-    default_index=1
-    for i in "${!opts[@]}"; do
-      opt="${opts[$i]}"
-      [ "$opt" = "$primary" ] && default_index=$((i + 1))
-      option_line "$((i + 1))" "${OPTION_NAME[$opt]}" "$opt" "$primary"
-    done
-
-    answer=""
-    if read -r -p "  ${C_CYAN}Choose${C_RESET} 1-${#opts[@]} (Enter=$default_index, a=all, s=skip; comma-separated for multiple): " answer 2>/dev/null </dev/tty; then
-      :
-    else
-      log "  non-interactive; using ${primary}"
-      answer=""
-    fi
-
-    picks=()
-    case "$answer" in
-      s|S|skip|Skip|SKIP)
-        log "  skipped"
-        continue
-        ;;
-      a|A|all|ALL|All)
-        picks=("${opts[@]}")
-        ;;
-      "")
-        picks=("$primary")
-        ;;
-      *)
-        read -r -a tokens <<< "${answer//,/ }"
-        for token in "${tokens[@]}"; do
-          if [[ "$token" =~ ^[0-9]+$ ]] && [ "$token" -ge 1 ] && [ "$token" -le "${#opts[@]}" ]; then
-            picks+=("${opts[$((token - 1))]}")
-          else
-            warn "  invalid choice '$token'"
-          fi
-        done
-        if [ "${#picks[@]}" -eq 0 ]; then
-          warn "  using ${primary}"
-          picks=("$primary")
-        fi
-        ;;
-    esac
-
-    for opt in "${picks[@]}"; do
-      add_selection "$opt"
-    done
-  done
-}
-
-resolve_selections() {
-  local arg opt
-  local -a opts=()
-  for arg in "$@"; do
-    if [ -n "${CATEGORY_NAME[$arg]:-}" ]; then
-      # shellcheck disable=SC2206
-      opts=(${CATEGORY_OPTIONS[$arg]:-})
-      for opt in "${opts[@]}"; do
-        add_selection "$opt"
-      done
-    elif [ -n "${OPTION_CATEGORY[$arg]:-}" ]; then
-      add_selection "$arg"
-    else
-      echo "error: unknown software/category '$arg'" >&2
-      echo "run '$0 --help' to list valid names" >&2
-      exit 2
-    fi
-  done
+list_packages() {
+  require_manifest
+  python3 - "$MANIFEST" <<'PY'
+import json, sys
+data = json.load(open(sys.argv[1]))
+pkgs = data.get("packages", {})
+repo = pkgs.get("repo", [])
+aur = pkgs.get("aur", [])
+print("repository packages (%d):" % len(repo))
+for i, p in enumerate(repo, 1):
+    print("  %3d) %s" % (i, p))
+print("AUR packages (%d):" % len(aur))
+for i, p in enumerate(aur, 1):
+    print("  %3d) %s" % (len(repo) + i, p))
+PY
 }
 
 generate_apps_file() {
-  require_python
+  require_manifest
   mkdir -p "$(dirname -- "$APPS_FILE")"
-  python3 - "$MANIFEST" "$APPS_FILE" "${SELECTED[@]:-}" <<'PY'
-import json, os, re, sys
-manifest, out, ids = sys.argv[1], sys.argv[2], sys.argv[3:]
-data = json.load(open(manifest))
-config = {}
-# Keep values already present in apps.lua so partial runs never drop
-# previously chosen defaults.
-if os.path.exists(out):
-    for line in open(out):
-        m = re.match(r"^\s*([A-Za-z_]\w*)\s*=\s*(.+),\s*$", line)
-        if m and m.group(1) != "return":
-            config.setdefault(m.group(1), m.group(2))
-# First selected option in a category wins for new keys.
-for sid in ids:
-    for c in data["categories"]:
-        for s in c["software"]:
-            if s["id"] == sid:
-                for key, value in s.get("config", {}).items():
-                    config.setdefault(key, json.dumps(value, ensure_ascii=False))
+  python3 - "$MANIFEST" "$APPS_FILE" <<'PY'
+import json, sys
+manifest, out = sys.argv[1], sys.argv[2]
+config = json.load(open(manifest)).get("config", {})
 with open(out, "w") as f:
     f.write("-- Generated by install.sh from software.json. Edit software.json, not this file.\n")
     f.write("return {\n")
     for key, value in config.items():
-        f.write("  %s = %s,\n" % (key, value))
+        f.write("  %s = %s,\n" % (key, json.dumps(value, ensure_ascii=False)))
     f.write("}\n")
 print("wrote   %s" % out)
 PY
+}
+
+# --- package selection ------------------------------------------------------
+
+add_skip() {
+  local id="$1"
+  local seen
+  for seen in "${SKIP[@]:-}"; do
+    [ "$seen" = "$id" ] && return
+  done
+  SKIP["$id"]=1
+}
+
+skip_from_args() {
+  local arg token
+  local -a tokens=()
+  for arg in "$@"; do
+    read -r -a tokens <<< "${arg//,/ }"
+    for token in "${tokens[@]:-}"; do
+      [ -n "$token" ] || continue
+      add_skip "$token"
+    done
+  done
+}
+
+prompt_skips() {
+  section "Package selection"
+  log "manifest lists ${#MANIFEST_REPO[@]} repo and ${#MANIFEST_AUR[@]} AUR packages"
+  list_packages
+
+  local answer token i=0 pkg
+  local -a tokens=()
+  answer=""
+  if read -r -p "  ${C_CYAN}Enter numbers or package names to skip (comma-separated). Enter installs everything:${C_RESET} " answer 2>/dev/null </dev/tty; then
+    read -r -a tokens <<< "${answer//,/ }"
+    for token in "${tokens[@]:-}"; do
+      [ -n "$token" ] || continue
+      if [[ "$token" =~ ^[0-9]+$ ]]; then
+        if [ "$token" -ge 1 ] && [ "$token" -le $((${#MANIFEST_REPO[@]} + ${#MANIFEST_AUR[@]})) ]; then
+          if [ "$token" -le "${#MANIFEST_REPO[@]}" ]; then
+            add_skip "${MANIFEST_REPO[$((token - 1))]}"
+          else
+            add_skip "${MANIFEST_AUR[$((token - 1 - ${#MANIFEST_REPO[@]}))]}"
+          fi
+        else
+          warn "  ignoring out-of-range number '$token'"
+        fi
+      else
+        add_skip "$token"
+      fi
+    done
+  else
+    log "  non-interactive; nothing skipped"
+  fi
+
+  if [ "${#SKIP[@]}" -gt 0 ]; then
+    log "skipping: ${!SKIP[*]}"
+  else
+    log "installing every manifest package"
+  fi
+}
+
+build_install_lists() {
+  local pkg
+  INSTALL_REPO=()
+  INSTALL_AUR=()
+  for pkg in "${MANIFEST_REPO[@]:-}"; do
+    [ -n "${SKIP[$pkg]:-}" ] && continue
+    INSTALL_REPO+=("$pkg")
+  done
+  for pkg in "${MANIFEST_AUR[@]:-}"; do
+    [ -n "${SKIP[$pkg]:-}" ] && continue
+    INSTALL_AUR+=("$pkg")
+  done
+}
+
+has_pkg() {
+  # True when a package is part of the active install set (manifest minus skips).
+  local pkg="$1" p
+  for p in "${INSTALL_REPO[@]:-}"; do
+    [ "$p" = "$pkg" ] && return 0
+  done
+  for p in "${INSTALL_AUR[@]:-}"; do
+    [ "$p" = "$pkg" ] && return 0
+  done
+  return 1
 }
 
 # --- AUR helper -------------------------------------------------------------
@@ -575,9 +486,8 @@ detect_aur_helper() {
 }
 
 prompt_aur_helper() {
-  option_line 1 'yay (default)' yay yay
-  option_line 2 'paru' paru yay
-  printf '     %ss%s skip AUR packages\n' "$C_DIM" "$C_RESET"
+  printf '  %s1%s yay (default)   %s2%s paru   %ss%s skip AUR packages\n' \
+    "$C_BOLD" "$C_RESET" "$C_BOLD" "$C_RESET" "$C_DIM" "$C_RESET"
   local answer=""
   if read -r -p "  ${C_CYAN}Choose${C_RESET} 1-2 [default: 1]: " answer 2>/dev/null </dev/tty; then
     :
@@ -635,7 +545,10 @@ install_aur_helper() {
   fi
 }
 
+AUR_CHOICE=""
+
 ensure_aur_helper() {
+  [ "${#INSTALL_AUR[@]}" -gt 0 ] || return 0
   section "AUR helper"
   if detect_aur_helper; then
     log "using AUR helper: $AUR_HELPER"
@@ -643,61 +556,23 @@ ensure_aur_helper() {
   fi
   prompt_aur_helper
   if [ -z "$AUR_CHOICE" ]; then
-    warn "AUR helper skipped"
+    warn "AUR helper skipped; AUR packages will not be installed"
     return 1
   fi
   install_aur_helper "$AUR_CHOICE"
 }
 
-selections_have_aur() {
-  local id pkg
-  local -a pkgs=()
-  for id in "${SELECTED[@]:-}"; do
-    IFS=',' read -r -a pkgs <<< "${OPTION_AUR[$id]:-}"
-    for pkg in "${pkgs[@]}"; do
-      [ -n "$pkg" ] && return 0
-    done
-  done
-  return 1
-}
-
 install_packages() {
-  [ "${#SELECTED[@]}" -gt 0 ] || return 0
   section "Installing packages"
 
-  local -a repo=() aur=()
-  local -A seen_repo=() seen_aur=()
-  local id pkg
-  local -a pkgs=()
-
-  for id in "${SELECTED[@]}"; do
-    IFS=',' read -r -a pkgs <<< "${OPTION_REPO[$id]:-}"
-    for pkg in "${pkgs[@]:-}"; do
-      [ -n "$pkg" ] || continue
-      if [ -z "${seen_repo[$pkg]:-}" ]; then
-        repo+=("$pkg")
-        seen_repo["$pkg"]=1
-      fi
-    done
-    IFS=',' read -r -a pkgs <<< "${OPTION_AUR[$id]:-}"
-    for pkg in "${pkgs[@]:-}"; do
-      [ -n "$pkg" ] || continue
-      if [ -z "${seen_aur[$pkg]:-}" ]; then
-        aur+=("$pkg")
-        seen_aur["$pkg"]=1
-      fi
-    done
-  done
-
-  if [ "${#repo[@]}" -gt 0 ]; then
+  if [ "${#INSTALL_REPO[@]}" -gt 0 ]; then
     if ! sudo_prompt_ok; then
-      warn "repository packages skipped: ${repo[*]}"
-      warn "install them manually with: pacman -S --needed ${repo[*]}"
+      warn "repository packages skipped: ${INSTALL_REPO[*]}"
+      warn "install them manually with: pacman -S --needed ${INSTALL_REPO[*]}"
     else
-      # Drop names missing from the sync DBs so one typo cannot abort the
-      # whole transaction; report what was dropped.
       local -a valid=()
-      for pkg in "${repo[@]}"; do
+      local pkg
+      for pkg in "${INSTALL_REPO[@]}"; do
         if pacman -Si --print-format '%n' "$pkg" >/dev/null 2>&1; then
           valid+=("$pkg")
         else
@@ -715,45 +590,28 @@ install_packages() {
     fi
   fi
 
-  if [ "${#aur[@]}" -gt 0 ]; then
+  if [ "${#INSTALL_AUR[@]}" -gt 0 ]; then
     if ! detect_aur_helper; then
-      warn "no AUR helper; skipped AUR packages: ${aur[*]}"
+      warn "no AUR helper; skipped AUR packages: ${INSTALL_AUR[*]}"
       return 0
     fi
-    log "install AUR packages with $AUR_HELPER: ${aur[*]}"
+    log "install AUR packages with $AUR_HELPER: ${INSTALL_AUR[*]}"
     if [ "$(id -u)" -eq 0 ] && [ "$TARGET_USER" != "root" ]; then
-      runuser -u "$TARGET_USER" -- env HOME="$TARGET_HOME" "$AUR_HELPER" -S --needed --noconfirm "${aur[@]}"
+      runuser -u "$TARGET_USER" -- env HOME="$TARGET_HOME" "$AUR_HELPER" -S --needed --noconfirm "${INSTALL_AUR[@]}"
     else
-      "$AUR_HELPER" -S --needed --noconfirm "${aur[@]}"
+      "$AUR_HELPER" -S --needed --noconfirm "${INSTALL_AUR[@]}"
     fi
   fi
 }
 
-# --- post-install: services, shell, caches ----------------------------------
+# --- post-install -----------------------------------------------------------
 
-selected_packages() {
-  # Print every repo/aur package name covered by the current selection.
-  # Repo/aur lists arrive comma-joined from the manifest reader, so split on
-  # commas exactly like install_packages does.
-  local id pkg
-  local -a pkgs=()
-  local -A seen=()
-  for id in "${SELECTED[@]:-}"; do
-    IFS=',' read -r -a pkgs <<< "${OPTION_REPO[$id]:-}"
-    for pkg in "${pkgs[@]:-}"; do
-      [ -n "$pkg" ] || continue
-      [ -n "${seen[$pkg]:-}" ] && continue
-      seen["$pkg"]=1
-      printf '%s\n' "$pkg"
-    done
-    IFS=',' read -r -a pkgs <<< "${OPTION_AUR[$id]:-}"
-    for pkg in "${pkgs[@]:-}"; do
-      [ -n "$pkg" ] || continue
-      [ -n "${seen[$pkg]:-}" ] && continue
-      seen["$pkg"]=1
-      printf '%s\n' "$pkg"
-    done
-  done
+as_target_user() {
+  if [ "$(id -u)" -eq 0 ] && [ "$TARGET_USER" != "root" ]; then
+    runuser -u "$TARGET_USER" -- env HOME="$TARGET_HOME" XDG_RUNTIME_DIR="/run/user/$TARGET_UID" "$@"
+  else
+    env HOME="$TARGET_HOME" "$@"
+  fi
 }
 
 enable_system_service() {
@@ -770,20 +628,11 @@ enable_system_service() {
   fi
 }
 
-selection_has() {
-  local pkg="$1" p
-  while IFS= read -r p; do
-    [ "$p" = "$pkg" ] && return 0
-  done < <(selected_packages)
-  return 1
-}
-
 post_install() {
   section "Services and post-install"
   local pkg dm=""
 
-  while IFS= read -r pkg; do
-    [ -n "$pkg" ] || continue
+  for pkg in "${INSTALL_REPO[@]:-}" "${INSTALL_AUR[@]:-}"; do
     case "$pkg" in
       sddm|gdm|lightdm|greetd) dm="$pkg" ;;
       networkmanager) enable_system_service NetworkManager.service ;;
@@ -801,9 +650,8 @@ post_install() {
         ;;
       firewalld)      enable_system_service firewalld.service ;;
       tailscale)      enable_system_service tailscaled.service ;;
-      nftables)       warn "nftables installed but not enabled (no default ruleset chosen)" ;;
     esac
-  done < <(selected_packages)
+  done
 
   if [ -n "$dm" ]; then
     enable_system_service "$dm.service"
@@ -816,7 +664,7 @@ post_install() {
     fi
   fi
 
-  if selection_has hyprpolkitagent; then
+  if has_pkg hyprpolkitagent; then
     if as_target_user systemctl --user enable hyprpolkitagent.service >/dev/null 2>&1; then
       status set "systemd --user: hyprpolkitagent enabled"
     else
@@ -824,7 +672,7 @@ post_install() {
     fi
   fi
 
-  if selection_has zsh && [ -x /usr/bin/zsh ]; then
+  if has_pkg zsh && [ -x /usr/bin/zsh ]; then
     if [ "$(id -u)" -eq 0 ]; then
       chsh -s /usr/bin/zsh "$TARGET_USER" >/dev/null 2>&1 && status set "login shell for $TARGET_USER: zsh"
     elif sudo_prompt_ok; then
@@ -834,62 +682,44 @@ post_install() {
     fi
   fi
 
-  if selection_has noto-fonts || selection_has ttf-jetbrains-mono-nerd || selection_has ttf-font-awesome; then
+  if has_pkg noto-fonts || has_pkg ttf-jetbrains-mono-nerd || has_pkg ttf-font-awesome; then
     if command -v fc-cache >/dev/null 2>&1; then
       log "refreshing font cache"
       fc-cache -f >/dev/null 2>&1 || warn "fc-cache failed"
     fi
   fi
 
-  if command -v xdg-user-dirs-update >/dev/null 2>&1; then
+  if has_pkg xdg-user-dirs && command -v xdg-user-dirs-update >/dev/null 2>&1; then
     as_target_user xdg-user-dirs-update >/dev/null 2>&1 || true
   fi
-}
-
-selection_includes() {
-  local id
-  for id in "${SELECTED[@]:-}"; do
-    [ "$id" = "$1" ] && return 0
-  done
-  return 1
 }
 
 ensure_sudo() {
   if [ "$(id -u)" -eq 0 ]; then
     return 0
   fi
-  if command -v sudo >/dev/null 2>&1 && sudo -v; then
-    return 0
-  fi
+  sudo_prompt_ok && return 0
   warn "sudo unavailable; system files skipped"
   return 1
 }
 
 install_system_for_selection() {
-  # SDDM config/theme only make sense when SDDM itself is selected.
-  selection_includes sddm || { status skip "system files (sddm not selected)"; return 0; }
+  has_pkg sddm || { status skip "system files (sddm not selected)"; return 0; }
   if ensure_sudo; then
     install_system
   fi
 }
 
+# --- flows ------------------------------------------------------------------
+
 fresh_install() {
-  if [ "$#" -gt 0 ]; then
-    echo "error: --fresh takes no arguments (use --software for specific software)" >&2
-    exit 2
-  fi
   ensure_python
-  prompt_install_mode
-  banner "fresh install - $INSTALL_MODE"
+  banner "fresh install"
+  load_manifest
+  prompt_skips
+  build_install_lists
   install_user
   ensure_aur_helper || true
-  section "Software selection"
-  load_software
-  if [ "$INSTALL_MODE" = "manual" ]; then
-    prompt_software
-  else
-    select_defaults
-  fi
   generate_apps_file
   install_packages
   install_system_for_selection
@@ -897,24 +727,23 @@ fresh_install() {
   set_preferences
 }
 
-software_install() {
+skip_install() {
   if [ "$#" -eq 0 ]; then
-    echo "error: --software needs at least one software ID or category" >&2
-    usage >&2
+    echo "error: --skip needs at least one package name" >&2
     exit 2
   fi
   ensure_python
-  banner "software install"
-  section "Software selection"
-  load_software
-  resolve_selections "$@"
-  if selections_have_aur; then
-    ensure_aur_helper || true
-  fi
+  banner "fresh install (skips given)"
+  load_manifest
+  skip_from_args "$@"
+  build_install_lists
+  install_user
+  ensure_aur_helper || true
   generate_apps_file
   install_packages
   install_system_for_selection
   post_install
+  set_preferences
 }
 
 case "${1:-}" in
@@ -922,14 +751,14 @@ case "${1:-}" in
     shift
     fresh_install "$@"
     ;;
-  --software)
+  --skip)
     shift
-    software_install "$@"
+    skip_install "$@"
     ;;
   -h|--help)
     usage
     echo
-    list_software
+    list_packages
     ;;
   "")
     banner "link only"

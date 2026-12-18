@@ -5,9 +5,11 @@ manifest-driven installer.
 
 ## Layout
 
-- `install.sh` — the installer (link-only, `--fresh`, `--software ...`)
-- `software.json` — every installable option, grouped by category; the
-  recommended option in each category is the `primary`
+- `install.sh` — the installer (link-only, `--fresh`, `--skip ...`)
+- `software.json` — the exact package set for this system: a flat `repo`
+  list, an `aur` list, and a `config` block that feeds `apps.lua`. There
+  are no categories or alternatives; add or remove a package by editing
+  the list.
 - `.config/` — symlinked into `$HOME/.config`, except:
   - `.config/waybar/` — copied, because bar scripts rewrite
     `config.jsonc`, `style.css`, `.mode`, and `.bg` at runtime
@@ -27,23 +29,22 @@ manifest-driven installer.
 
 ```sh
 ./install.sh                 # link configs/scripts only
-./install.sh --fresh         # full install: prompts for default or manual
-./install.sh --software kitty firefox   # install specific options/categories
-./install.sh --help          # list every software ID/category
+./install.sh --fresh          # install everything in software.json
+./install.sh --skip steam,odin  # fresh install minus named packages
+./install.sh --help           # list every package in the manifest
 ```
 
-`--fresh` also:
+`--fresh` prints the whole numbered package list and asks which packages
+to skip; press Enter to install all of them, or enter numbers/package
+names (comma-separated). It also:
 
 - bootstraps `yay` or `paru` when no AUR helper exists,
 - installs python first if the manifest reader needs it,
-- enables the systemd units that match the selected packages (sddm,
-  NetworkManager, bluetooth, ufw, tailscale, power-profiles-daemon, ...),
-  sets `graphical.target` when a display manager is chosen,
-  enables the hyprpolkitagent user service, switches the login shell to zsh
-  when that option is picked, and refreshes the font cache.
-
-`--software` runs merge into `apps.lua` instead of rewriting it, so partial
-installs keep previously selected defaults.
+- enables the systemd units that match the package list (sddm,
+  NetworkManager, bluetooth, ufw, power-profiles-daemon, ...), sets
+  `graphical.target` for the display manager, enables the
+  hyprpolkitagent user service, switches the login shell to zsh, and
+  refreshes the font cache.
 
 ## Notes and known requirements
 
@@ -52,9 +53,8 @@ installs keep previously selected defaults.
   update the stable package.
 - The Quickshell OSD icons use Font Awesome; the `fonts` category installs
   `ttf-font-awesome` alongside the Nerd font.
-- Screenshots (`Print`, `SUPER+Print`, `SUPER+SHIFT+Print`) need the
-  `desktop-core` category: portals, grim/slurp, brightnessctl, papirus
-  icons, xdg-user-dirs.
+- Screenshots (`Print`, `SUPER+Print`, `SUPER+SHIFT+Print`) need `grim`,
+  `slurp`, and `wl-clipboard`, which are part of the repo package list.
 - Neovim is a LazyVim starter; the Odin language server (`ols`) is fetched
   by Mason on first launch, so the first `nvim` run needs network access.
 - AUR package names are used verbatim from `software.json`; if upstream
