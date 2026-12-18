@@ -7,8 +7,39 @@
       "software": [
         {
           "id": "essentials",
-          "name": "Git, Python, libnotify, playerctl, JetBrains Mono Nerd Font",
-          "repo": ["git", "python3", "libnotify", "playerctl", "ttf-jetbrains-mono-nerd"],
+          "name": "Git, Python, notify, playerctl, download/clipboard tools",
+          "repo": ["git", "python", "libnotify", "playerctl", "wget", "wl-clipboard", "7zip", "unzip"],
+          "aur": []
+        },
+        {
+          "id": "essentials-min",
+          "name": "Minimal (git, Python, notify, playerctl, wget)",
+          "repo": ["git", "python", "libnotify", "playerctl", "wget"],
+          "aur": []
+        }
+      ]
+    },
+    {
+      "id": "fonts",
+      "name": "Fonts",
+      "primary": "noto",
+      "software": [
+        {
+          "id": "noto",
+          "name": "Noto + JetBrains Mono Nerd (installed)",
+          "repo": ["noto-fonts", "noto-fonts-cjk", "noto-fonts-emoji", "ttf-jetbrains-mono-nerd"],
+          "aur": []
+        },
+        {
+          "id": "dejavu",
+          "name": "DejaVu + Liberation + JetBrains Mono Nerd",
+          "repo": ["ttf-dejavu", "ttf-liberation", "ttf-jetbrains-mono-nerd"],
+          "aur": []
+        },
+        {
+          "id": "fonts-min",
+          "name": "JetBrains Mono Nerd only",
+          "repo": ["ttf-jetbrains-mono-nerd"],
           "aur": []
         }
       ]
@@ -18,7 +49,12 @@
       "name": "Shell",
       "primary": "zsh",
       "software": [
-        { "id": "zsh", "name": "Zsh", "repo": ["zsh"], "aur": [] },
+        {
+          "id": "zsh",
+          "name": "Zsh + autosuggestions/syntax/completions (installed)",
+          "repo": ["zsh", "zsh-autosuggestions", "zsh-syntax-highlighting", "zsh-completions"],
+          "aur": []
+        },
         { "id": "bash", "name": "Bash", "repo": ["bash"], "aur": [] },
         { "id": "fish", "name": "Fish", "repo": ["fish"], "aur": [] }
       ]
@@ -28,7 +64,7 @@
       "name": "Compositor",
       "primary": "hyprland",
       "software": [
-        { "id": "hyprland", "name": "Hyprland", "repo": ["hyprland"], "aur": [] },
+        { "id": "hyprland", "name": "Hyprland (installed)", "repo": ["hyprland"], "aur": [] },
         { "id": "hyprland-git", "name": "Hyprland (git)", "repo": [], "aur": ["hyprland-git"] }
       ]
     },
@@ -37,8 +73,18 @@
       "name": "Lock and idle",
       "primary": "hyprlock",
       "software": [
-        { "id": "hyprlock", "name": "hyprlock + hypridle", "repo": ["hyprlock", "hypridle"], "aur": [] },
+        { "id": "hyprlock", "name": "hyprlock + hypridle (installed)", "repo": ["hyprlock", "hypridle"], "aur": [] },
         { "id": "hyprlock-git", "name": "hyprlock + hypridle (git)", "repo": [], "aur": ["hyprlock-git", "hypridle-git"] }
+      ]
+    },
+    {
+      "id": "polkit",
+      "name": "Polkit agent",
+      "primary": "hyprpolkitagent",
+      "software": [
+        { "id": "hyprpolkitagent", "name": "hyprpolkitagent (installed)", "repo": ["hyprpolkitagent"], "aur": [] },
+        { "id": "polkit-gnome", "name": "GNOME Polkit agent", "repo": ["polkit-gnome"], "aur": [] },
+        { "id": "polkit-kde", "name": "KDE Polkit agent", "repo": ["polkit-kde-agent"], "aur": [] }
       ]
     },
     {
@@ -46,7 +92,7 @@
       "name": "Status bar",
       "primary": "waybar",
       "software": [
-        { "id": "waybar", "name": "Waybar", "repo": ["waybar"], "aur": [] },
+        { "id": "waybar", "name": "Waybar (installed)", "repo": ["waybar"], "aur": [] },
         { "id": "waybar-git", "name": "Waybar (git)", "repo": [], "aur": ["waybar-git"] }
       ]
     },
@@ -55,7 +101,9 @@
       "name": "Notifications / OSD",
       "primary": "quickshell",
       "software": [
-        { "id": "quickshell", "name": "Quickshell", "repo": ["quickshell"], "aur": [] }
+        { "id": "quickshell", "name": "Quickshell OSD (installed)", "repo": ["quickshell"], "aur": [] },
+        { "id": "mako", "name": "Mako", "repo": ["mako"], "aur": [] },
+        { "id": "dunst", "name": "Dunst", "repo": ["dunst"], "aur": [] }
       ]
     },
     {
@@ -63,7 +111,7 @@
       "name": "App launcher",
       "primary": "rofi",
       "software": [
-        { "id": "rofi", "name": "Rofi", "repo": ["rofi"], "aur": [], "config": { "menu": "rofi -show drun" } },
+        { "id": "rofi", "name": "Rofi (installed)", "repo": ["rofi"], "aur": [], "config": { "menu": "rofi -show drun" } },
         { "id": "wofi", "name": "Wofi", "repo": ["wofi"], "aur": [], "config": { "menu": "wofi --show drun" } },
         { "id": "fuzzel", "name": "Fuzzel", "repo": ["fuzzel"], "aur": [], "config": { "menu": "fuzzel --dmenu" } }
       ]
@@ -73,7 +121,7 @@
       "name": "Terminal emulator",
       "primary": "kitty",
       "software": [
-        { "id": "kitty", "name": "Kitty", "repo": ["kitty"], "aur": [], "config": { "terminal": "kitty" } },
+        { "id": "kitty", "name": "Kitty (installed)", "repo": ["kitty"], "aur": [], "config": { "terminal": "kitty" } },
         { "id": "ghostty", "name": "Ghostty", "repo": ["ghostty"], "aur": [], "config": { "terminal": "ghostty" } },
         { "id": "alacritty", "name": "Alacritty", "repo": ["alacritty"], "aur": [], "config": { "terminal": "alacritty" } },
         { "id": "wezterm", "name": "WezTerm", "repo": ["wezterm"], "aur": [], "config": { "terminal": "wezterm" } }
@@ -84,7 +132,7 @@
       "name": "Web browser",
       "primary": "helium",
       "software": [
-        { "id": "helium", "name": "Helium Browser", "repo": [], "aur": ["helium-browser-bin"], "config": { "browser": "helium-browser" } },
+        { "id": "helium", "name": "Helium Browser (installed)", "repo": [], "aur": ["helium-browser-bin"], "config": { "browser": "helium-browser" } },
         { "id": "firefox", "name": "Firefox", "repo": ["firefox"], "aur": [], "config": { "browser": "firefox" } },
         { "id": "chromium", "name": "Chromium", "repo": ["chromium"], "aur": [], "config": { "browser": "chromium" } },
         { "id": "chrome", "name": "Google Chrome", "repo": [], "aur": ["google-chrome"], "config": { "browser": "google-chrome" } }
@@ -95,10 +143,19 @@
       "name": "File manager",
       "primary": "nautilus",
       "software": [
-        { "id": "nautilus", "name": "Nautilus", "repo": ["nautilus"], "aur": [], "config": { "fileManager": "nautilus" } },
+        { "id": "nautilus", "name": "Nautilus (installed)", "repo": ["nautilus"], "aur": [], "config": { "fileManager": "nautilus" } },
         { "id": "thunar", "name": "Thunar", "repo": ["thunar"], "aur": [], "config": { "fileManager": "thunar" } },
         { "id": "nemo", "name": "Nemo", "repo": ["nemo"], "aur": [], "config": { "fileManager": "nemo" } },
         { "id": "dolphin", "name": "Dolphin", "repo": ["dolphin"], "aur": [], "config": { "fileManager": "dolphin" } }
+      ]
+    },
+    {
+      "id": "qt-settings",
+      "name": "Qt appearance settings",
+      "primary": "qt6ct",
+      "software": [
+        { "id": "qt6ct", "name": "qt6ct (installed)", "repo": ["qt6ct"], "aur": [] },
+        { "id": "qt5ct", "name": "qt5ct", "repo": ["qt5ct"], "aur": [] }
       ]
     },
     {
@@ -106,7 +163,42 @@
       "name": "Wallpaper daemon",
       "primary": "awww",
       "software": [
-        { "id": "awww", "name": "awww", "repo": ["awww"], "aur": [], "config": { "wallpaper": "awww-daemon & awww restore" } }
+        { "id": "awww", "name": "awww (installed)", "repo": ["awww"], "aur": [], "config": { "wallpaper": "awww-daemon & awww restore" } },
+        { "id": "swaybg", "name": "swaybg (static)", "repo": ["swaybg"], "aur": [], "config": { "wallpaper": "swaybg -i ~/Pictures/wallpapers/mountains.jpg --fill &" } }
+      ]
+    },
+    {
+      "id": "cli-tools",
+      "name": "CLI utilities",
+      "primary": "modern-cli",
+      "software": [
+        { "id": "modern-cli", "name": "bat, eza, fd, fzf, zoxide, wl-clipboard (installed)", "repo": ["bat", "eza", "fd", "fzf", "zoxide", "wl-clipboard"], "aur": [] },
+        { "id": "search-cli", "name": "ripgrep, fd, fzf, wl-clipboard", "repo": ["ripgrep", "fd", "fzf", "wl-clipboard"], "aur": [] },
+        { "id": "minimal-cli", "name": "fzf + wl-clipboard", "repo": ["fzf", "wl-clipboard"], "aur": [] }
+      ]
+    },
+    {
+      "id": "archive-download",
+      "name": "Archives and downloads",
+      "primary": "wget-tools",
+      "software": [
+        { "id": "wget-tools", "name": "7zip, unzip, wget, yt-dlp (installed)", "repo": ["7zip", "unzip", "wget", "yt-dlp"], "aur": [] },
+        { "id": "curl-tools", "name": "7zip, unzip, curl, yt-dlp", "repo": ["7zip", "unzip", "curl", "yt-dlp"], "aur": [] },
+        { "id": "aria2-tools", "name": "aria2, unzip, 7zip, yt-dlp", "repo": ["aria2", "unzip", "7zip", "yt-dlp"], "aur": [] }
+      ]
+    },
+    {
+      "id": "media-players",
+      "name": "Media players",
+      "primary": "mpv",
+      "software": [
+        { "id": "mpv", "name": "mpv (installed)", "repo": ["mpv"], "aur": [] },
+        { "id": "imv", "name": "imv image viewer (installed)", "repo": ["imv"], "aur": [] },
+        { "id": "vlc", "name": "VLC", "repo": ["vlc"], "aur": [] },
+        { "id": "celluloid", "name": "Celluloid", "repo": ["celluloid"], "aur": [] },
+        { "id": "eog", "name": "Eye of GNOME", "repo": ["eog"], "aur": [] },
+        { "id": "loupe", "name": "Loupe", "repo": ["loupe"], "aur": [] },
+        { "id": "feh", "name": "feh", "repo": ["feh"], "aur": [] }
       ]
     },
     {
@@ -114,11 +206,15 @@
       "name": "Developer tools",
       "primary": "nvim",
       "software": [
-        { "id": "nvim", "name": "Neovim", "repo": ["neovim"], "aur": [] },
+        { "id": "nvim", "name": "Neovim (installed)", "repo": ["neovim"], "aur": [] },
         { "id": "code", "name": "VS Code", "repo": ["code"], "aur": [] },
         { "id": "zed", "name": "Zed", "repo": ["zed"], "aur": [] },
         { "id": "vim", "name": "Vim", "repo": ["vim"], "aur": [] },
-        { "id": "helix", "name": "Helix", "repo": ["helix"], "aur": [] }
+        { "id": "helix", "name": "Helix", "repo": ["helix"], "aur": [] },
+        { "id": "opencode", "name": "OpenCode (installed)", "repo": ["opencode"], "aur": [] },
+        { "id": "lazygit", "name": "lazygit (installed)", "repo": ["lazygit"], "aur": [] },
+        { "id": "github-cli", "name": "GitHub CLI (installed)", "repo": ["github-cli"], "aur": [] },
+        { "id": "tig", "name": "tig", "repo": ["tig"], "aur": [] }
       ]
     },
     {
@@ -127,19 +223,36 @@
       "primary": "python",
       "software": [
         { "id": "python", "name": "Python", "repo": ["python"], "aur": [] },
-        { "id": "rust", "name": "Rust", "repo": ["rust"], "aur": [] },
+        { "id": "rust", "name": "Rust (pacman)", "repo": ["rust"], "aur": [] },
+        { "id": "rustup", "name": "Rust (rustup, installed)", "repo": ["rustup"], "aur": [] },
         { "id": "go", "name": "Go", "repo": ["go"], "aur": [] },
         { "id": "node", "name": "Node.js", "repo": ["nodejs"], "aur": [] },
-        { "id": "odin", "name": "Odin", "repo": ["odin"], "aur": [] }
+        { "id": "odin", "name": "Odin (installed)", "repo": ["odin"], "aur": [] },
+        { "id": "java", "name": "Java 17 JDK (installed)", "repo": ["jdk17-openjdk"], "aur": [] }
+      ]
+    },
+    {
+      "id": "android-dev",
+      "name": "Android development",
+      "primary": "android-cli",
+      "software": [
+        {
+          "id": "android-cli",
+          "name": "SDK command-line tools, platform tools, udev, Gradle, JDK 17 (installed)",
+          "repo": ["android-tools", "android-udev", "gradle", "jdk17-openjdk"],
+          "aur": ["android-sdk-cmdline-tools-latest"]
+        },
+        { "id": "android-studio", "name": "Android Studio", "repo": ["android-udev", "android-tools"], "aur": ["android-studio"] },
+        { "id": "java-only", "name": "JDK 21 + Gradle only", "repo": ["jdk21-openjdk", "gradle"], "aur": [] }
       ]
     },
     {
       "id": "movies",
       "name": "Movie apps",
-      "primary": "stremio",
+      "primary": "nuvio",
       "software": [
-        { "id": "stremio", "name": "Stremio", "repo": [], "aur": ["stremio"] },
-        { "id": "nuvio", "name": "Nuvio", "repo": [], "aur": ["nuviodesktop-bin"] }
+        { "id": "nuvio", "name": "Nuvio (installed)", "repo": [], "aur": ["nuviodesktop-bin"] },
+        { "id": "stremio", "name": "Stremio", "repo": [], "aur": ["stremio"] }
       ]
     },
     {
@@ -147,8 +260,110 @@
       "name": "Music apps",
       "primary": "sonora",
       "software": [
-        { "id": "sonora", "name": "Sonora", "repo": [], "aur": ["sonora-bin"] },
-        { "id": "spotify", "name": "Spotify", "repo": [], "aur": ["spotify"] }
+        { "id": "sonora", "name": "Sonora (installed)", "repo": [], "aur": ["sonora-bin"] },
+        { "id": "spotify", "name": "Spotify", "repo": [], "aur": ["spotify"] },
+        { "id": "tidal-hifi", "name": "TIDAL Hi-Fi", "repo": [], "aur": ["tidal-hifi"] }
+      ]
+    },
+    {
+      "id": "gaming",
+      "name": "Gaming",
+      "primary": "steam",
+      "software": [
+        { "id": "steam", "name": "Steam (installed)", "repo": ["steam"], "aur": [] },
+        { "id": "lutris", "name": "Lutris", "repo": ["lutris"], "aur": [] },
+        { "id": "heroic", "name": "Heroic Games Launcher", "repo": [], "aur": ["heroic-games-launcher"] },
+        { "id": "bottles", "name": "Bottles", "repo": [], "aur": ["bottles"] },
+        { "id": "gamescope", "name": "gamescope", "repo": ["gamescope"], "aur": [] }
+      ]
+    },
+    {
+      "id": "vpn",
+      "name": "VPN",
+      "primary": "proton-vpn",
+      "software": [
+        { "id": "proton-vpn", "name": "Proton VPN GUI (installed)", "repo": ["proton-vpn-gtk-app"], "aur": [] },
+        { "id": "wireguard", "name": "WireGuard tools", "repo": ["wireguard-tools"], "aur": [] },
+        { "id": "tailscale", "name": "Tailscale", "repo": ["tailscale"], "aur": [] },
+        { "id": "openvpn", "name": "OpenVPN + NetworkManager plugin", "repo": ["openvpn", "networkmanager-openvpn"], "aur": [] }
+      ]
+    },
+    {
+      "id": "file-sharing",
+      "name": "File sharing",
+      "primary": "blipnet",
+      "software": [
+        { "id": "blipnet", "name": "Blipnet (installed)", "repo": [], "aur": ["blipnet"] },
+        { "id": "localsend", "name": "LocalSend", "repo": [], "aur": ["localsend"] },
+        { "id": "wormhole", "name": "Wormhole", "repo": [], "aur": ["wormhole"] }
+      ]
+    },
+    {
+      "id": "email",
+      "name": "Email client",
+      "primary": "nimbra",
+      "software": [
+        { "id": "nimbra", "name": "Nimbra (installed)", "repo": [], "aur": ["nimbra-bin"] },
+        { "id": "thunderbird", "name": "Thunderbird", "repo": ["thunderbird"], "aur": [] },
+        { "id": "geary", "name": "Geary", "repo": ["geary"], "aur": [] },
+        { "id": "evolution", "name": "Evolution", "repo": ["evolution"], "aur": [] }
+      ]
+    },
+    {
+      "id": "display-manager",
+      "name": "Display manager",
+      "primary": "sddm",
+      "software": [
+        { "id": "sddm", "name": "SDDM (installed)", "repo": ["sddm"], "aur": [] },
+        { "id": "gdm", "name": "GDM", "repo": ["gdm"], "aur": [] },
+        { "id": "lightdm", "name": "LightDM", "repo": ["lightdm"], "aur": [] },
+        { "id": "greetd", "name": "greetd", "repo": ["greetd"], "aur": [] }
+      ]
+    },
+    {
+      "id": "network",
+      "name": "Networking",
+      "primary": "networkmanager",
+      "software": [
+        { "id": "networkmanager", "name": "NetworkManager + wpa_supplicant (installed)", "repo": ["networkmanager", "wpa_supplicant"], "aur": [] },
+        { "id": "connman", "name": "ConnMan + wpa_supplicant", "repo": ["connman", "wpa_supplicant"], "aur": [] },
+        { "id": "iwd", "name": "iwd + NetworkManager", "repo": ["iwd", "networkmanager"], "aur": [] }
+      ]
+    },
+    {
+      "id": "firewall",
+      "name": "Firewall",
+      "primary": "ufw",
+      "software": [
+        { "id": "ufw", "name": "UFW (installed)", "repo": ["ufw"], "aur": [] },
+        { "id": "firewalld", "name": "firewalld", "repo": ["firewalld"], "aur": [] },
+        { "id": "nftables", "name": "nftables", "repo": ["nftables"], "aur": [] }
+      ]
+    },
+    {
+      "id": "power",
+      "name": "Power management",
+      "primary": "power-profiles-daemon",
+      "software": [
+        { "id": "power-profiles-daemon", "name": "power-profiles-daemon (installed)", "repo": ["power-profiles-daemon"], "aur": [] },
+        { "id": "tuned", "name": "tuned", "repo": ["tuned"], "aur": [] },
+        { "id": "cpupower", "name": "cpupower", "repo": ["cpupower"], "aur": [] }
+      ]
+    },
+    {
+      "id": "audio",
+      "name": "Audio and Bluetooth",
+      "primary": "pipewire-full",
+      "software": [
+        {
+          "id": "pipewire-full",
+          "name": "PipeWire full stack + BlueZ (installed)",
+          "repo": ["pipewire", "pipewire-pulse", "pipewire-alsa", "pipewire-jack", "wireplumber", "bluez", "bluez-utils"],
+          "aur": []
+        },
+        { "id": "pulseaudio", "name": "PulseAudio + BlueZ", "repo": ["pulseaudio", "pulseaudio-bluetooth", "bluez", "bluez-utils"], "aur": [] },
+        { "id": "pipewire-min", "name": "PipeWire minimal + BlueZ", "repo": ["pipewire", "pipewire-pulse", "wireplumber", "bluez", "bluez-utils"], "aur": [] },
+        { "id": "bluez-git", "name": "BlueZ git + PipeWire", "repo": ["pipewire", "pipewire-pulse", "wireplumber"], "aur": ["bluez-git"] }
       ]
     }
   ]
