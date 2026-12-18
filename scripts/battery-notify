@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Low/full battery notifications for Waybar/Hyprland sessions.
+# Autostarted from hyprland.lua; exits quietly on machines without a battery.
+
+set -u
+
+bat_base() {
+  local d best=""
+  for d in /sys/class/power_supply/*; do
+    [ -r "$d/type" ] || continue
+    [ "$(cat "$d/type")" = "Battery" ] || continue
+    best="$d"
+    break
+  done
+  printf '%s\n' "$best"
+}
+
+BAT="$(bat_base)"
+[ -n "$BAT" ] || exit 0
+
+CAP=/sys/class/power_supply/$(basename "$BAT")/capacity
+STATUS=/sys/class/power_supply/$(basename "$BAT")/status
+
+last_alert=""
+
+while :; do
+  cap=$(cat "$CAP" 2>/dev/null || echo 100)
+  status=$(cat "$STATUS" 2>/dev/null || echo "Unknown")
+  alert=""
+
+  if [ "$status" = "Discharging" ]; then
+    if [ "$cap" -le 10 ]; then
+      alert="critical"
+    elif [ "$cap" -le 20 ]; then
+      alert="low"
+    fi
+  elif [ "$status" = "Full" ] || [ "$status" = "Charging" ] && [ "$cap" -ge 95 ]; then
+    [ "$status" = "Full" ] && alert="full"
+  fi
+
+  if [ -n "$alert" ] && [ "$alert" != "$last_alert" ]; then
+    case "$alert" in
+      critical) notify-send -u critical -t 5000 "Battery" "Battery at ${cap}% — plug in now" ;;
+      low)      notify-send -u normal   -t 4000 "Battery" "Battery at ${cap}%" ;;
+      full)     notify-send -u normal   -t 3000 "Battery" "Battery full" ;;
+    esac
+  fi
+  last_alert="$alert"
+
+  sleep 60
+done

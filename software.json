@@ -3,10 +3,10 @@
     {
       "id": "essentials",
       "name": "Essential tools",
-      "primary": "essentials",
+      "primary": "essentials-full",
       "software": [
         {
-          "id": "essentials",
+          "id": "essentials-full",
           "name": "Git, Python, notify, playerctl, download/clipboard tools",
           "repo": ["git", "python", "libnotify", "playerctl", "wget", "wl-clipboard", "7zip", "unzip"],
           "aur": []
@@ -20,6 +20,25 @@
       ]
     },
     {
+      "id": "desktop-core",
+      "name": "Desktop core (portals, screenshots, icons)",
+      "primary": "desktop-core",
+      "software": [
+        {
+          "id": "desktop-core",
+          "name": "Portals, grim/slurp, brightnessctl, papirus, xdg-user-dirs",
+          "repo": ["xdg-desktop-portal-hyprland", "xdg-desktop-portal-gtk", "grim", "slurp", "brightnessctl", "papirus-icon-theme", "xdg-user-dirs"],
+          "aur": []
+        },
+        {
+          "id": "desktop-core-min",
+          "name": "Portals + grim/slurp + brightnessctl only",
+          "repo": ["xdg-desktop-portal-hyprland", "xdg-desktop-portal-gtk", "grim", "slurp", "brightnessctl"],
+          "aur": []
+        }
+      ]
+    },
+    {
       "id": "fonts",
       "name": "Fonts",
       "primary": "noto",
@@ -27,19 +46,19 @@
         {
           "id": "noto",
           "name": "Noto + JetBrains Mono Nerd (installed)",
-          "repo": ["noto-fonts", "noto-fonts-cjk", "noto-fonts-emoji", "ttf-jetbrains-mono-nerd"],
+          "repo": ["noto-fonts", "noto-fonts-cjk", "noto-fonts-emoji", "ttf-jetbrains-mono-nerd", "ttf-font-awesome"],
           "aur": []
         },
         {
           "id": "dejavu",
           "name": "DejaVu + Liberation + JetBrains Mono Nerd",
-          "repo": ["ttf-dejavu", "ttf-liberation", "ttf-jetbrains-mono-nerd"],
+          "repo": ["ttf-dejavu", "ttf-liberation", "ttf-jetbrains-mono-nerd", "ttf-font-awesome"],
           "aur": []
         },
         {
           "id": "fonts-min",
-          "name": "JetBrains Mono Nerd only",
-          "repo": ["ttf-jetbrains-mono-nerd"],
+          "name": "JetBrains Mono Nerd + Font Awesome only",
+          "repo": ["ttf-jetbrains-mono-nerd", "ttf-font-awesome"],
           "aur": []
         }
       ]
@@ -82,9 +101,9 @@
       "name": "Polkit agent",
       "primary": "hyprpolkitagent",
       "software": [
-        { "id": "hyprpolkitagent", "name": "hyprpolkitagent (installed)", "repo": ["hyprpolkitagent"], "aur": [] },
-        { "id": "polkit-gnome", "name": "GNOME Polkit agent", "repo": ["polkit-gnome"], "aur": [] },
-        { "id": "polkit-kde", "name": "KDE Polkit agent", "repo": ["polkit-kde-agent"], "aur": [] }
+        { "id": "hyprpolkitagent", "name": "hyprpolkitagent (installed)", "repo": ["hyprpolkitagent"], "aur": [], "config": { "polkit": "hyprpolkitagent" } },
+        { "id": "polkit-gnome", "name": "GNOME Polkit agent", "repo": ["polkit-gnome"], "aur": [], "config": { "polkit": "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1" } },
+        { "id": "polkit-kde", "name": "KDE Polkit agent", "repo": ["polkit-kde-agent"], "aur": [], "config": { "polkit": "/usr/lib/polkit-kde-authentication-agent-6" } }
       ]
     },
     {
@@ -101,9 +120,9 @@
       "name": "Notifications / OSD",
       "primary": "quickshell",
       "software": [
-        { "id": "quickshell", "name": "Quickshell OSD (installed)", "repo": ["quickshell"], "aur": [] },
-        { "id": "mako", "name": "Mako", "repo": ["mako"], "aur": [] },
-        { "id": "dunst", "name": "Dunst", "repo": ["dunst"], "aur": [] }
+        { "id": "quickshell", "name": "Quickshell OSD (installed)", "repo": ["quickshell"], "aur": [], "config": { "notifications": "quickshell" } },
+        { "id": "mako", "name": "Mako", "repo": ["mako"], "aur": [], "config": { "notifications": "mako" } },
+        { "id": "dunst", "name": "Dunst", "repo": ["dunst"], "aur": [], "config": { "notifications": "dunst" } }
       ]
     },
     {
@@ -164,7 +183,7 @@
       "primary": "awww",
       "software": [
         { "id": "awww", "name": "awww (installed)", "repo": ["awww"], "aur": [], "config": { "wallpaper": "awww-daemon & awww restore" } },
-        { "id": "swaybg", "name": "swaybg (static)", "repo": ["swaybg"], "aur": [], "config": { "wallpaper": "swaybg -i ~/Pictures/wallpapers/mountains.jpg --fill &" } }
+        { "id": "swaybg", "name": "swaybg (static)", "repo": ["swaybg"], "aur": [], "config": { "wallpaper": "swaybg -i ~/Pictures/wallpapers/mountains.jpg -m fill" } }
       ]
     },
     {
@@ -272,7 +291,7 @@
       "software": [
         { "id": "steam", "name": "Steam (installed)", "repo": ["steam"], "aur": [] },
         { "id": "lutris", "name": "Lutris", "repo": ["lutris"], "aur": [] },
-        { "id": "heroic", "name": "Heroic Games Launcher", "repo": [], "aur": ["heroic-games-launcher"] },
+        { "id": "heroic", "name": "Heroic Games Launcher", "repo": [], "aur": ["heroic-games-launcher-bin"] },
         { "id": "bottles", "name": "Bottles", "repo": [], "aur": ["bottles"] },
         { "id": "gamescope", "name": "gamescope", "repo": ["gamescope"], "aur": [] }
       ]

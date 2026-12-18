@@ -5,3 +5,7 @@
 home/.git-credentials
 home/.histfile
 .config/hypr/apps.lua
+.config/waybar/.mode
+.config/waybar/.bg
+.config/waybar/config.jsonc
+.config/waybar/style.css

@@ -6,10 +6,12 @@ MANIFEST="$DOTFILES/software.json"
 
 TARGET_HOME="$HOME"
 TARGET_USER="$(id -un)"
+TARGET_UID="$(id -u)"
 if [ -n "${SUDO_USER:-}" ] && [ "${SUDO_USER}" != "root" ]; then
   TARGET_HOME="$(getent passwd "${SUDO_USER}" | cut -d: -f6)"
   [ -n "$TARGET_HOME" ] || TARGET_HOME="$HOME"
   TARGET_USER="$SUDO_USER"
+  TARGET_UID="$(id -u "$TARGET_USER")"
 fi
 
 APPS_FILE="$TARGET_HOME/.config/hypr/apps.lua"
@@ -102,7 +104,8 @@ Usage: $0 [--fresh] [--software ID|CATEGORY ...]
 
   (no flags)        Link dotfiles into $TARGET_HOME
   --fresh           Link dotfiles, install system files, set up yay/paru,
-                    then ask for default or manual software selection
+                    select software, install it, enable the related
+                    system/user services, then apply preferences
   --software ...    Install only the listed software IDs or categories
                     (a category installs every option in it)
   -h, --help        Show this help and the available software
@@ -112,9 +115,36 @@ Usage: $0 [--fresh] [--software ID|CATEGORY ...]
 Manual prompts accept multiple choices: "1,3", "all", Enter for the primary.
 Colors are used only on a TTY; set NO_COLOR=1 to disable them.
 
+Service enablement: when a selected package provides one, the matching
+systemd unit is enabled (sddm, NetworkManager, bluetooth, ufw, ...), the
+graphical target is set when a display manager is chosen, and zsh becomes
+the login shell when the zsh option is picked.
+
 Software choices live in $MANIFEST.
 EOF
 }
+
+# --- privilege helpers ------------------------------------------------------
+
+pacman_cmd() {
+  if [ "$(id -u)" -eq 0 ]; then
+    printf '%s\n' pacman
+  else
+    command -v sudo >/dev/null 2>&1 || { echo "error: sudo is needed for package installs" >&2; exit 1; }
+    printf '%s\n' sudo pacman
+  fi
+}
+
+as_target_user() {
+  # Run a command as TARGET_USER with its runtime dir set (for --user units).
+  if [ "$(id -u)" -eq 0 ] && [ "$TARGET_USER" != "root" ]; then
+    runuser -u "$TARGET_USER" -- env HOME="$TARGET_HOME" XDG_RUNTIME_DIR="/run/user/$TARGET_UID" "$@"
+  else
+    env HOME="$TARGET_HOME" "$@"
+  fi
+}
+
+# --- file helpers -----------------------------------------------------------
 
 link() {
   local src="$1" dst="$2"
@@ -136,6 +166,30 @@ link() {
 
   ln -s -- "$src" "$dst"
   status link "$dst -> $src"
+}
+
+copy_user_tree() {
+  # Copy (not link) a directory whose contents are mutated at runtime.
+  local src="$1" dst="$2"
+  mkdir -p "$dst"
+  if [ -d "$src" ]; then
+    cp -a -- "$src"/. "$dst"/
+  else
+    cp -a -- "$src" "$dst"
+  fi
+  status copy "$src -> $dst"
+}
+
+render_file() {
+  # Render a repo template into the target home, replacing __HOME__.
+  local src="$1" dst="$2"
+  [ -f "$src" ] || return 0
+  mkdir -p "$(dirname -- "$dst")"
+  if [ -L "$dst" ] || [ -e "$dst" ]; then
+    rm -f -- "$dst"
+  fi
+  sed "s#__HOME__#$TARGET_HOME#g" "$src" > "$dst"
+  status copy "$src -> $dst (rendered)"
 }
 
 copy_system() {
@@ -175,23 +229,68 @@ set_preferences() {
     run=(runuser -u "$TARGET_USER" --)
   fi
 
-  if "${run[@]}" env HOME="$TARGET_HOME" DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-$bus}" \
-       gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'; then
-    status set "org.gnome.desktop.interface color-scheme = prefer-dark"
-  else
-    warn "could not set dark mode preference"
-  fi
+  local pref
+  for pref in \
+    "org.gnome.desktop.interface color-scheme prefer-dark" \
+    "org.gnome.desktop.interface icon-theme Papirus-Dark"; do
+    local -a args=($pref)
+    if "${run[@]}" env HOME="$TARGET_HOME" DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-$bus}" \
+         gsettings set "${args[@]}"; then
+      status set "${args[@]}"
+    else
+      warn "could not set preference: ${args[*]}"
+    fi
+  done
 }
+
+# --- user files -------------------------------------------------------------
+
+# Config directories whose files are rewritten by runtime scripts must be
+# copied instead of symlinked, so the repo tree never gets dirtied.
+MUTABLE_CONFIG_DIRS="waybar qt6ct"
 
 install_user() {
   section "Linking dotfiles"
+  local src name dir
   if [ -d "$DOTFILES/.config" ]; then
     mkdir -p "$TARGET_HOME/.config"
     for src in "$DOTFILES/.config"/*; do
       [ -e "$src" ] || continue
-      link "$src" "$TARGET_HOME/.config/$(basename -- "$src")"
+      name="$(basename -- "$src")"
+      for dir in $MUTABLE_CONFIG_DIRS; do
+        [ "$name" = "$dir" ] && continue 2
+      done
+      link "$src" "$TARGET_HOME/.config/$name"
     done
   fi
+
+  # waybar: templates are tracked, config.jsonc/style.css/.mode/.bg are
+  # generated at runtime inside the target copy.
+  local wb="$TARGET_HOME/.config/waybar"
+  if [ -L "$wb" ]; then
+    rm -- "$wb"
+    status backup "replaced symlink $wb with a runtime copy"
+  fi
+  mkdir -p "$wb"
+  for name in config-horizontal.jsonc config-vertical.jsonc style-horizontal.css style-vertical.css; do
+    src="$DOTFILES/.config/waybar/$name"
+    [ -f "$src" ] && cp -f -- "$src" "$wb/$name"
+  done
+  [ -f "$wb/config.jsonc" ] || cp -- "$wb/config-horizontal.jsonc" "$wb/config.jsonc"
+  [ -f "$wb/style.css" ] || cp -- "$wb/style-horizontal.css" "$wb/style.css"
+  [ -f "$wb/.mode" ] || printf 'horizontal\n' > "$wb/.mode"
+  [ -f "$wb/.bg" ] || printf 'opaque\n' > "$wb/.bg"
+  status copy "waybar templates -> $wb"
+
+  # qt6ct: rendered so the color scheme path points at the target home.
+  local qtd="$TARGET_HOME/.config/qt6ct"
+  if [ -L "$qtd" ]; then
+    rm -- "$qtd"
+    status backup "replaced symlink $qtd with a runtime copy"
+  fi
+  mkdir -p "$qtd"
+  copy_user_tree "$DOTFILES/.config/qt6ct/colors" "$qtd/colors"
+  render_file "$DOTFILES/.config/qt6ct/qt6ct.conf" "$qtd/qt6ct.conf"
 
   if [ -d "$DOTFILES/home" ]; then
     for src in "$DOTFILES/home"/.* "$DOTFILES/home"/*; do
@@ -229,13 +328,22 @@ install_system() {
   fi
 }
 
-# --- software manifest -------------------------------------------------------
+# --- software manifest ------------------------------------------------------
+
+ensure_python() {
+  command -v python3 >/dev/null 2>&1 && return 0
+  [ -f "$MANIFEST" ] || { echo "error: missing $MANIFEST" >&2; exit 1; }
+  warn "python3 not found; installing it to read the manifest"
+  local -a pc
+  pc="$(pacman_cmd)"
+  # shellcheck disable=SC2206
+  pc=($pc)
+  "${pc[@]}" -S --needed --noconfirm python >/dev/null
+  command -v python3 >/dev/null 2>&1 || { echo "error: python3 is required to read $MANIFEST" >&2; exit 1; }
+}
 
 require_python() {
-  if ! command -v python3 >/dev/null 2>&1; then
-    echo "error: python3 is required to read $MANIFEST" >&2
-    exit 1
-  fi
+  ensure_python
   [ -f "$MANIFEST" ] || { echo "error: missing $MANIFEST" >&2; exit 1; }
 }
 
@@ -401,23 +509,30 @@ resolve_selections() {
 generate_apps_file() {
   require_python
   mkdir -p "$(dirname -- "$APPS_FILE")"
-  python3 - "$MANIFEST" "$APPS_FILE" "${SELECTED[@]}" <<'PY'
-import json, sys
+  python3 - "$MANIFEST" "$APPS_FILE" "${SELECTED[@]:-}" <<'PY'
+import json, os, re, sys
 manifest, out, ids = sys.argv[1], sys.argv[2], sys.argv[3:]
 data = json.load(open(manifest))
 config = {}
-# First selected option in a category wins for config defaults.
+# Keep values already present in apps.lua so partial runs never drop
+# previously chosen defaults.
+if os.path.exists(out):
+    for line in open(out):
+        m = re.match(r"^\s*([A-Za-z_]\w*)\s*=\s*(.+),\s*$", line)
+        if m and m.group(1) != "return":
+            config.setdefault(m.group(1), m.group(2))
+# First selected option in a category wins for new keys.
 for sid in ids:
     for c in data["categories"]:
         for s in c["software"]:
             if s["id"] == sid:
                 for key, value in s.get("config", {}).items():
-                    config.setdefault(key, value)
+                    config.setdefault(key, json.dumps(value, ensure_ascii=False))
 with open(out, "w") as f:
     f.write("-- Generated by install.sh from software.json. Edit software.json, not this file.\n")
     f.write("return {\n")
     for key, value in config.items():
-        f.write("  %s = %s,\n" % (key, json.dumps(value, ensure_ascii=False)))
+        f.write("  %s = %s,\n" % (key, value))
     f.write("}\n")
 print("wrote   %s" % out)
 PY
@@ -456,14 +571,18 @@ prompt_aur_helper() {
 
 install_aur_helper() {
   local helper="$1"
-  local -a pacman_cmd=(pacman)
-  if [ "$(id -u)" -ne 0 ]; then
-    command -v sudo >/dev/null 2>&1 || { echo "error: sudo is needed to install $helper" >&2; exit 1; }
-    pacman_cmd=(sudo pacman)
+  if [ "$(id -u)" -eq 0 ] && [ "$TARGET_USER" = "root" ]; then
+    warn "cannot build $helper as root without a non-root target user; skipping"
+    return 1
   fi
 
+  local -a pc
+  pc="$(pacman_cmd)"
+  # shellcheck disable=SC2206
+  pc=($pc)
+
   log "install build tools: base-devel git"
-  "${pacman_cmd[@]}" -S --needed --noconfirm base-devel git
+  "${pc[@]}" -S --needed --noconfirm base-devel git
 
   local tmpdir
   tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-aur-helper.XXXXXX")"
@@ -507,7 +626,7 @@ ensure_aur_helper() {
 selections_have_aur() {
   local id pkg
   local -a pkgs=()
-  for id in "${SELECTED[@]}"; do
+  for id in "${SELECTED[@]:-}"; do
     IFS=',' read -r -a pkgs <<< "${OPTION_AUR[$id]:-}"
     for pkg in "${pkgs[@]}"; do
       [ -n "$pkg" ] && return 0
@@ -527,7 +646,7 @@ install_packages() {
 
   for id in "${SELECTED[@]}"; do
     IFS=',' read -r -a pkgs <<< "${OPTION_REPO[$id]:-}"
-    for pkg in "${pkgs[@]}"; do
+    for pkg in "${pkgs[@]:-}"; do
       [ -n "$pkg" ] || continue
       if [ -z "${seen_repo[$pkg]:-}" ]; then
         repo+=("$pkg")
@@ -535,7 +654,7 @@ install_packages() {
       fi
     done
     IFS=',' read -r -a pkgs <<< "${OPTION_AUR[$id]:-}"
-    for pkg in "${pkgs[@]}"; do
+    for pkg in "${pkgs[@]:-}"; do
       [ -n "$pkg" ] || continue
       if [ -z "${seen_aur[$pkg]:-}" ]; then
         aur+=("$pkg")
@@ -545,13 +664,12 @@ install_packages() {
   done
 
   if [ "${#repo[@]}" -gt 0 ]; then
-    local -a pacman_cmd=(pacman)
-    if [ "$(id -u)" -ne 0 ]; then
-      command -v sudo >/dev/null 2>&1 || { echo "error: sudo is needed to install packages" >&2; exit 1; }
-      pacman_cmd=(sudo pacman)
-    fi
+    local -a pc
+    pc="$(pacman_cmd)"
+    # shellcheck disable=SC2206
+    pc=($pc)
     log "install repo packages: ${repo[*]}"
-    "${pacman_cmd[@]}" -S --needed --noconfirm "${repo[@]}"
+    "${pc[@]}" -S --needed --noconfirm "${repo[@]}"
   fi
 
   if [ "${#aur[@]}" -gt 0 ]; then
@@ -568,6 +686,121 @@ install_packages() {
   fi
 }
 
+# --- post-install: services, shell, caches ----------------------------------
+
+selected_packages() {
+  # Print every repo/aur package name covered by the current selection.
+  local id pkg
+  local -a pkgs=()
+  local -A seen=()
+  for id in "${SELECTED[@]:-}"; do
+    for pkg in ${OPTION_REPO[$id]:-} ${OPTION_AUR[$id]:-}; do
+      [ -n "$pkg" ] || continue
+      [ -n "${seen[$pkg]:-}" ] && continue
+      seen["$pkg"]=1
+      printf '%s\n' "$pkg"
+    done
+  done
+}
+
+enable_system_service() {
+  local unit="$1"
+  local -a sudo_cmd=()
+  if [ "$(id -u)" -ne 0 ]; then
+    command -v sudo >/dev/null 2>&1 || { warn "sudo unavailable; cannot enable $unit"; return 0; }
+    sudo_cmd=(sudo)
+  fi
+  if "${sudo_cmd[@]}" systemctl enable "$unit" >/dev/null 2>&1; then
+    status set "systemd: $unit enabled"
+  else
+    warn "could not enable $unit"
+  fi
+}
+
+selection_has() {
+  local pkg="$1" p
+  while IFS= read -r p; do
+    [ "$p" = "$pkg" ] && return 0
+  done < <(selected_packages)
+  return 1
+}
+
+post_install() {
+  section "Services and post-install"
+  local pkg dm=""
+
+  while IFS= read -r pkg; do
+    [ -n "$pkg" ] || continue
+    case "$pkg" in
+      sddm|gdm|lightdm|greetd) dm="$pkg" ;;
+      networkmanager) enable_system_service NetworkManager.service ;;
+      connman)        enable_system_service connman.service ;;
+      bluez)          enable_system_service bluetooth.service ;;
+      power-profiles-daemon) enable_system_service power-profiles-daemon.service ;;
+      tuned)          enable_system_service tuned.service ;;
+      ufw)
+        enable_system_service ufw.service
+        if [ "$(id -u)" -eq 0 ]; then
+          ufw --force enable >/dev/null 2>&1 && status set "ufw firewall enabled"
+        elif command -v sudo >/dev/null 2>&1; then
+          sudo ufw --force enable >/dev/null 2>&1 && status set "ufw firewall enabled"
+        fi
+        ;;
+      firewalld)      enable_system_service firewalld.service ;;
+      tailscale)      enable_system_service tailscaled.service ;;
+      nftables)       warn "nftables installed but not enabled (no default ruleset chosen)" ;;
+    esac
+  done < <(selected_packages)
+
+  if [ -n "$dm" ]; then
+    enable_system_service "$dm.service"
+    local -a sudo_cmd=()
+    if [ "$(id -u)" -ne 0 ]; then
+      sudo_cmd=(sudo)
+    fi
+    if "${sudo_cmd[@]}" systemctl set-default graphical.target >/dev/null 2>&1; then
+      status set "default target: graphical ($dm)"
+    fi
+  fi
+
+  if selection_has hyprpolkitagent; then
+    if as_target_user systemctl --user enable hyprpolkitagent.service >/dev/null 2>&1; then
+      status set "systemd --user: hyprpolkitagent enabled"
+    else
+      warn "could not enable hyprpolkitagent user service (it is also autostarted)"
+    fi
+  fi
+
+  if selection_has zsh && [ -x /usr/bin/zsh ]; then
+    if [ "$(id -u)" -eq 0 ]; then
+      chsh -s /usr/bin/zsh "$TARGET_USER" && status set "login shell for $TARGET_USER: zsh"
+    elif command -v sudo >/dev/null 2>&1; then
+      sudo chsh -s /usr/bin/zsh "$TARGET_USER" && status set "login shell for $TARGET_USER: zsh"
+    else
+      warn "sudo unavailable; run 'chsh -s /usr/bin/zsh' manually"
+    fi
+  fi
+
+  if selection_has noto-fonts || selection_has ttf-jetbrains-mono-nerd || selection_has ttf-font-awesome; then
+    if command -v fc-cache >/dev/null 2>&1; then
+      log "refreshing font cache"
+      fc-cache -f >/dev/null 2>&1 || warn "fc-cache failed"
+    fi
+  fi
+
+  if command -v xdg-user-dirs-update >/dev/null 2>&1; then
+    as_target_user xdg-user-dirs-update >/dev/null 2>&1 || true
+  fi
+}
+
+selection_includes() {
+  local id
+  for id in "${SELECTED[@]:-}"; do
+    [ "$id" = "$1" ] && return 0
+  done
+  return 1
+}
+
 ensure_sudo() {
   if [ "$(id -u)" -eq 0 ]; then
     return 0
@@ -579,17 +812,23 @@ ensure_sudo() {
   return 1
 }
 
+install_system_for_selection() {
+  # SDDM config/theme only make sense when SDDM itself is selected.
+  selection_includes sddm || { status skip "system files (sddm not selected)"; return 0; }
+  if ensure_sudo; then
+    install_system
+  fi
+}
+
 fresh_install() {
   if [ "$#" -gt 0 ]; then
     echo "error: --fresh takes no arguments (use --software for specific software)" >&2
     exit 2
   fi
+  ensure_python
   prompt_install_mode
   banner "fresh install - $INSTALL_MODE"
   install_user
-  if ensure_sudo; then
-    install_system
-  fi
   ensure_aur_helper || true
   section "Software selection"
   load_software
@@ -600,6 +839,8 @@ fresh_install() {
   fi
   generate_apps_file
   install_packages
+  install_system_for_selection
+  post_install
   set_preferences
 }
 
@@ -609,6 +850,7 @@ software_install() {
     usage >&2
     exit 2
   fi
+  ensure_python
   banner "software install"
   section "Software selection"
   load_software
@@ -618,6 +860,8 @@ software_install() {
   fi
   generate_apps_file
   install_packages
+  install_system_for_selection
+  post_install
 }
 
 case "${1:-}" in

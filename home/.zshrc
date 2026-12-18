@@ -1,21 +1,30 @@
+export PATH="$HOME/.local/bin:$PATH"
 # Lines configured by zsh-newuser-install
 HISTFILE=~/.histfile
 HISTSIZE=1000
 SAVEHIST=1000
 # End of lines configured by zsh-newuser-install
 # The following lines were added by compinstall
-zstyle :compinstall filename '/home/briton/.zshrc'
+zstyle :compinstall filename "$HOME/.zshrc"
 
 autoload -Uz compinit
 compinit
 # End of lines added by compinstall
-source "/usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
-source "/usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
-eval "$(zoxide init zsh)"
-alias cat='bat'
-alias ls='eza --long --icons'
-alias cd='z'
+# Zsh plugins shipped by the shell category; guard so startup never breaks
+# when a plugin package is missing.
+for _p in zsh-autosuggestions zsh-syntax-highlighting; do
+  _f="/usr/share/zsh/plugins/${_p}/${_p}.zsh"
+  [[ -r "$_f" ]] && source "$_f"
+  unset _f
+done
+unset _p
+
+# CLI aliases only when the matching tool is installed (modern-cli option).
+command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
+command -v bat    >/dev/null 2>&1 && alias cat='bat'
+command -v eza   >/dev/null 2>&1 && alias ls='eza --long --icons'
+command -v zoxide >/dev/null 2>&1 && alias cd='z'
 alias l='ls'
 alias la='ls -a'
 alias c='clear'
@@ -41,7 +50,7 @@ _prompt_precmd() {
     dirty=''
     [[ $info == *$'\n'* ]] && dirty='*'
     head=${head#\#\# }              # strip "## "
-    head=${head%%...*}              # strip upstream ref
+    head=${head%%...*}               # strip upstream ref
     head=${head#No commits yet on }
     [[ $head == 'HEAD (no branch)' ]] && head='detached'
     branch="  %F{141}${head}${dirty}%f"
@@ -54,13 +63,24 @@ add-zsh-hook precmd _prompt_precmd
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.cargo/bin:$PATH"
 
-export PATH=$PATH:/home/briton/.spicetify
-autoload bashcompinit
-bashcompinit
+# Spicetify, when present.
+[[ -d "$HOME/.spicetify" ]] && export PATH="$PATH:$HOME/.spicetify"
 
-export ANDROID_HOME="$HOME/android-sdk" # or /opt/android-sdk if using the AUR package
-export ANDROID_SDK_ROOT="$ANDROID_HOME"
-export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools"
-autoload bashcompinit
+# Android SDK: prefer the AUR system install, fall back to a home checkout.
+if [[ -d /opt/android-sdk ]]; then
+  export ANDROID_HOME=/opt/android-sdk
+elif [[ -d "$HOME/android-sdk" ]]; then
+  export ANDROID_HOME="$HOME/android-sdk"
+fi
+if [[ -n "${ANDROID_HOME:-}" ]]; then
+  export ANDROID_SDK_ROOT="$ANDROID_HOME"
+  export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools"
+fi
+
+# Extra completions dropped into ~/.local/share (e.g. `am` from Android tools).
+autoload -U bashcompinit
 bashcompinit
-source "/home/briton/.local/share/bash-completion/completions/am"
+for _f in "$HOME"/.local/share/bash-completion/completions/*; do
+  [[ -r "$_f" ]] && source "$_f"
+done
+unset _f

@@ -42,9 +42,9 @@
     "interval": 0.5,
     "tooltip": false,
     "cursor": "default",
-    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 1 })'",
-    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
-    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
+    "on-click": "hyprctl dispatch workspace 1",
+    "on-scroll-up": "hyprctl dispatch workspace e-1",
+    "on-scroll-down": "hyprctl dispatch workspace e+1"
   },
 
   "custom/ws2": {
@@ -53,9 +53,9 @@
     "interval": 0.5,
     "tooltip": false,
     "cursor": "default",
-    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 2 })'",
-    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
-    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
+    "on-click": "hyprctl dispatch workspace 2",
+    "on-scroll-up": "hyprctl dispatch workspace e-1",
+    "on-scroll-down": "hyprctl dispatch workspace e+1"
   },
 
   "custom/ws3": {
@@ -64,9 +64,9 @@
     "interval": 0.5,
     "tooltip": false,
     "cursor": "default",
-    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 3 })'",
-    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
-    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
+    "on-click": "hyprctl dispatch workspace 3",
+    "on-scroll-up": "hyprctl dispatch workspace e-1",
+    "on-scroll-down": "hyprctl dispatch workspace e+1"
   },
 
   "custom/ws4": {
@@ -75,9 +75,9 @@
     "interval": 0.5,
     "tooltip": false,
     "cursor": "default",
-    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 4 })'",
-    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
-    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
+    "on-click": "hyprctl dispatch workspace 4",
+    "on-scroll-up": "hyprctl dispatch workspace e-1",
+    "on-scroll-down": "hyprctl dispatch workspace e+1"
   },
 
   "custom/ws5": {
@@ -86,9 +86,9 @@
     "interval": 0.5,
     "tooltip": false,
     "cursor": "default",
-    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 5 })'",
-    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
-    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
+    "on-click": "hyprctl dispatch workspace 5",
+    "on-scroll-up": "hyprctl dispatch workspace e-1",
+    "on-scroll-down": "hyprctl dispatch workspace e+1"
   },
 
   "clock": {

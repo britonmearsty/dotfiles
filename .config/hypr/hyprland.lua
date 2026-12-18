@@ -3,6 +3,10 @@
 -- EDIT THIS CONFIG ACCORDING TO THE WIKI INSTRUCTIONS.  --
 -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
 
+-- Note: this file uses Hyprland's Lua configuration API, which only recent
+-- Hyprland releases ship. If the config fails to load, install the
+-- `hyprland-git` option from software.json or update the stable package.
+
 -- This is an example Hyprland Lua config file.
 -- Refer to the wiki for more information.
 -- https://wiki.hypr.land/configuring/
@@ -39,6 +43,8 @@ local terminal = apps.terminal or "kitty"
 local fileManager = apps.fileManager or "nautilus"
 local menu = apps.menu or "rofi -show drun"
 local browser = apps.browser or "helium-browser"
+local polkit = apps.polkit or "hyprpolkitagent"
+local notifications = apps.notifications or "quickshell"
 
 -------------------
 ---- AUTOSTART ----
@@ -54,7 +60,12 @@ hl.on("hyprland.start", function()
   -- hl.exec_cmd("nm-applet")
   hl.exec_cmd("waybar")
   hl.exec_cmd(apps.wallpaper or "awww-daemon & awww restore")
-  hl.exec_cmd("quickshell -c osd")
+  hl.exec_cmd(polkit)
+  if notifications == "quickshell" then
+    hl.exec_cmd("quickshell -c osd")
+  else
+    hl.exec_cmd("command -v " .. notifications .. " >/dev/null 2>&1 && " .. notifications)
+  end
   hl.exec_cmd("~/.local/bin/battery-notify")
   hl.exec_cmd("command -v hypridle >/dev/null 2>&1 && hypridle")
 end)
@@ -405,6 +416,11 @@ hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
+
+-- Screenshots (grim + slurp, installed with the desktop-core category)
+hl.bind("Print", hl.dsp.exec_cmd("~/.local/bin/screenshot.sh region"), { description = "Screenshot region" })
+hl.bind("SUPER + Print", hl.dsp.exec_cmd("~/.local/bin/screenshot.sh full"), { description = "Screenshot whole output" })
+hl.bind("SUPER + SHIFT + Print", hl.dsp.exec_cmd("~/.local/bin/screenshot.sh window"), { description = "Screenshot focused window" })
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
