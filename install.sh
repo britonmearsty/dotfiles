@@ -46,6 +46,7 @@ else
 fi
 
 log()  { printf '%s%s%s\n' "$C_DIM" "$*" "$C_RESET"; }
+hint() { printf '  %s%s%s\n' "$C_DIM" "$*" "$C_RESET"; }
 warn() { printf '%s%s warn  %s%s\n' "$C_YELLOW" "$ICON_WARN" "$*" "$C_RESET" >&2; }
 
 status() {
@@ -68,40 +69,51 @@ section() {
 }
 
 banner() {
-  local subtitle="$1" line
-  printf -v line '%*s' 48 ''
-  line="${line// /$LINE_CHAR}"
-  printf '\n%s╭%s╮%s\n' "$C_CYAN" "$line" "$C_RESET"
+  local subtitle="$1"
+  printf '\n%s╭%s╮%s\n' "$C_CYAN" "$(line48)" "$C_RESET"
   printf '%s│  %-46s│%s\n' "$C_CYAN" 'CHERUU INSTALLER' "$C_RESET"
   printf '%s│  %-46s│%s\n' "$C_CYAN" "$subtitle" "$C_RESET"
   printf '%s│  %-46s│%s\n' "$C_CYAN" "target: $TARGET_HOME" "$C_RESET"
-  printf '%s╰%s╯%s\n' "$C_CYAN" "$line" "$C_RESET"
+  printf '%s╰%s╯%s\n' "$C_CYAN" "$(line48)" "$C_RESET"
 }
 
 finish() {
-  printf '\n%s%s Cheruu Installer · Done.%s  %srepo: %d  ·  aur: %d  ·  skipped: %d  ·  target: %s%s\n' \
-    "$C_GREEN" "$C_BOLD" "$C_RESET" "$C_DIM" \
-    "${#INSTALL_REPO[@]}" "${#INSTALL_AUR[@]}" "${#SKIP[@]}" "$TARGET_HOME" "$C_RESET"
+  local skipped="${#SKIP[@]}"
+  printf '\n'
+  printf '%s╭%s╮%s\n' "$C_CYAN" "$(line48)" "$C_RESET"
+  printf '%s│  %-46s│%s\n' "$C_CYAN" 'Done' "$C_RESET"
+  printf '%s│  %-46s│%s\n' "$C_CYAN" "packages selected: ${#INSTALL_REPO[@]} repo + ${#INSTALL_AUR[@]} AUR" "$C_RESET"
+  printf '%s│  %-46s│%s\n' "$C_CYAN" "packages skipped:  ${skipped}" "$C_RESET"
+  printf '%s│  %-46s│%s\n' "$C_CYAN" "target: $TARGET_HOME" "$C_RESET"
+  printf '%s╰%s╯%s\n' "$C_CYAN" "$(line48)" "$C_RESET"
+  if [ $(( ${#INSTALL_REPO[@]} + ${#INSTALL_AUR[@]} )) -gt 0 ]; then
+    hint "log out and back in for the zsh login shell to take effect"
+    hint "reboot to start from SDDM with the new theme"
+  fi
+}
+
+line48() {
+  local line
+  printf -v line '%*s' 48 ''
+  printf '%s' "${line// /$LINE_CHAR}"
 }
 
 usage() {
   cat <<EOF
-Cheruu Installer
+Cheruu Installer — sets up this machine exactly as the dotfiles describe.
 
-Usage: $0 [--fresh] [--skip PKG[,PKG...]]
+Usage:
+  $0              Link configs and scripts only (no packages)
+  $0 --fresh       Install everything: dotfiles + every package in
+                   software.json (you choose what to skip) + system files,
+                   services, login shell, preferences
+  $0 --skip a,b,c  Same as --fresh but skips packages a, b, c
+  $0 -h | --help   Show this help plus the full package list
 
-  (no flags)        Link dotfiles into $TARGET_HOME
-  --fresh           Link dotfiles, install every package listed in
-                    $MANIFEST (you may skip some), install the SDDM
-                    system files, enable the matching services, and
-                    apply preferences
-  --skip pkgs       Non-interactive --fresh that skips the named packages
-                    (repo or AUR names, comma-separated)
-  -h, --help        Show this help and the full package list
-
-The manifest holds the exact package set this system uses; there are no
-categories or alternatives. During --fresh the whole list is shown and you
-can enter numbers or package names to skip; pressing Enter installs all.
+How the --fresh package prompt works:
+  The installer prints every package with a number. Type the numbers or
+  names of the packages you do NOT want, separated by commas
+  (example:  4,17,steam,odin ). Press Enter alone to install everything.
 EOF
 }
 
@@ -210,7 +222,7 @@ set_preferences() {
     "org.gnome.desktop.interface icon-theme Papirus-Dark"; do
     local -a args=($pref)
     if "${run[@]}" env HOME="$TARGET_HOME" DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-$bus}" \
-         gsettings set "${args[@]}"; then
+         gsettings set "${args[@]}" >/dev/null 2>&1; then
       status set "${args[@]}"
     else
       warn "could not set preference: ${args[*]}"
@@ -356,15 +368,32 @@ list_packages() {
   python3 - "$MANIFEST" <<'PY'
 import json, sys
 data = json.load(open(sys.argv[1]))
-pkgs = data.get("packages", {})
-repo = pkgs.get("repo", [])
-aur = pkgs.get("aur", [])
-print("repository packages (%d):" % len(repo))
-for i, p in enumerate(repo, 1):
-    print("  %3d) %s" % (i, p))
-print("AUR packages (%d):" % len(aur))
-for i, p in enumerate(aur, 1):
-    print("  %3d) %s" % (len(repo) + i, p))
+repo = data.get("packages", {}).get("repo", [])
+aur = data.get("packages", {}).get("aur", [])
+entries = [("REPOSITORY PACKAGES", p) for p in repo] + [("AUR PACKAGES", p) for p in aur]
+total = len(entries)
+w = len(str(total))
+cells = []
+for idx, (header, pkg) in enumerate(entries, 1):
+    cells.append((header, "%*d) %s" % (w, idx, pkg)))
+cell_w = max(len(c) for _, c in cells) + 2
+per_row = max(1, 78 // cell_w)
+current = None
+row = []
+def flush():
+    if row:
+        print("   " + "".join(c.ljust(cell_w) for c in row).rstrip())
+        row.clear()
+for header, cell in cells:
+    if header != current:
+        flush()
+        current = header
+        print("")
+        print(header)
+    row.append(cell)
+    if len(row) == per_row:
+        flush()
+flush()
 PY
 }
 
@@ -409,19 +438,26 @@ skip_from_args() {
 }
 
 prompt_skips() {
-  section "Package selection"
-  log "manifest lists ${#MANIFEST_REPO[@]} repo and ${#MANIFEST_AUR[@]} AUR packages"
+  section "Choose packages"
+  log "these are the packages the installer will set up on this machine"
+  hint "everything is installed unless you skip it below"
+  echo
   list_packages
+  echo
+  hint "type the numbers or names of packages you do NOT want,"
+  hint "separated by commas  —  example:  4,17,steam,odin"
+  hint "press Enter alone to install everything"
 
-  local answer token i=0 pkg
+  local answer token
   local -a tokens=()
   answer=""
-  if read -r -p "  ${C_CYAN}Enter numbers or package names to skip (comma-separated). Enter installs everything:${C_RESET} " answer 2>/dev/null </dev/tty; then
+  if read -r -p "  ${C_CYAN}${C_BOLD}Skip which packages?${C_RESET} " answer 2>/dev/null </dev/tty; then
     read -r -a tokens <<< "${answer//,/ }"
     for token in "${tokens[@]:-}"; do
       [ -n "$token" ] || continue
       if [[ "$token" =~ ^[0-9]+$ ]]; then
-        if [ "$token" -ge 1 ] && [ "$token" -le $((${#MANIFEST_REPO[@]} + ${#MANIFEST_AUR[@]})) ]; then
+        local total=$(( ${#MANIFEST_REPO[@]} + ${#MANIFEST_AUR[@]} ))
+        if [ "$token" -ge 1 ] && [ "$token" -le "$total" ]; then
           if [ "$token" -le "${#MANIFEST_REPO[@]}" ]; then
             add_skip "${MANIFEST_REPO[$((token - 1))]}"
           else
@@ -435,13 +471,7 @@ prompt_skips() {
       fi
     done
   else
-    log "  non-interactive; nothing skipped"
-  fi
-
-  if [ "${#SKIP[@]}" -gt 0 ]; then
-    log "skipping: ${!SKIP[*]}"
-  else
-    log "installing every manifest package"
+    hint "non-interactive run: nothing will be skipped"
   fi
 }
 
@@ -486,10 +516,13 @@ detect_aur_helper() {
 }
 
 prompt_aur_helper() {
-  printf '  %s1%s yay (default)   %s2%s paru   %ss%s skip AUR packages\n' \
-    "$C_BOLD" "$C_RESET" "$C_BOLD" "$C_RESET" "$C_DIM" "$C_RESET"
+  echo
+  hint "an AUR helper is needed for the AUR packages in the list"
+  printf '   %s1)%s yay  %s(recommended)%s\n' "$C_BOLD" "$C_RESET" "$C_DIM" "$C_RESET"
+  printf '   %s2)%s paru%s\n' "$C_BOLD" "$C_RESET" "$C_RESET"
+  printf '   %ss)%s skip building an AUR helper%s\n' "$C_BOLD" "$C_RESET" "$C_DIM" "$C_RESET"
   local answer=""
-  if read -r -p "  ${C_CYAN}Choose${C_RESET} 1-2 [default: 1]: " answer 2>/dev/null </dev/tty; then
+  if read -r -p "  ${C_CYAN}${C_BOLD}Which AUR helper?${C_RESET} [1]: " answer 2>/dev/null </dev/tty; then
     :
   else
     log "  non-interactive; using yay"
@@ -710,6 +743,17 @@ install_system_for_selection() {
   fi
 }
 
+confirm_install() {
+  section "Installation plan"
+  log "will install ${#INSTALL_REPO[@]} repository packages and ${#INSTALL_AUR[@]} AUR packages"
+  if [ "${#SKIP[@]}" -gt 0 ]; then
+    log "will skip: $(printf '%s\n' "${!SKIP[@]}" | sort | tr '\n' ' ')"
+  fi
+  hint "press Enter to start the installation · Ctrl-C to cancel"
+  local answer=""
+  read -r -p "  ${C_CYAN}${C_BOLD}Start installing?${C_RESET} " answer 2>/dev/null </dev/tty || true
+}
+
 # --- flows ------------------------------------------------------------------
 
 fresh_install() {
@@ -719,6 +763,7 @@ fresh_install() {
   prompt_skips
   build_install_lists
   install_user
+  confirm_install
   ensure_aur_helper || true
   generate_apps_file
   install_packages
@@ -738,6 +783,7 @@ skip_install() {
   skip_from_args "$@"
   build_install_lists
   install_user
+  confirm_install
   ensure_aur_helper || true
   generate_apps_file
   install_packages
