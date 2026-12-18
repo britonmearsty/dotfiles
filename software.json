@@ -110,13 +110,45 @@
       ]
     },
     {
-      "id": "editor",
-      "name": "Terminal editor",
+      "id": "dev",
+      "name": "Developer tools",
       "primary": "nvim",
       "software": [
         { "id": "nvim", "name": "Neovim", "repo": ["neovim"], "aur": [] },
+        { "id": "code", "name": "VS Code", "repo": ["code"], "aur": [] },
+        { "id": "zed", "name": "Zed", "repo": ["zed"], "aur": [] },
         { "id": "vim", "name": "Vim", "repo": ["vim"], "aur": [] },
         { "id": "helix", "name": "Helix", "repo": ["helix"], "aur": [] }
+      ]
+    },
+    {
+      "id": "languages",
+      "name": "Programming languages",
+      "primary": "python",
+      "software": [
+        { "id": "python", "name": "Python", "repo": ["python"], "aur": [] },
+        { "id": "rust", "name": "Rust", "repo": ["rust"], "aur": [] },
+        { "id": "go", "name": "Go", "repo": ["go"], "aur": [] },
+        { "id": "node", "name": "Node.js", "repo": ["nodejs"], "aur": [] },
+        { "id": "odin", "name": "Odin", "repo": ["odin"], "aur": [] }
+      ]
+    },
+    {
+      "id": "movies",
+      "name": "Movie apps",
+      "primary": "stremio",
+      "software": [
+        { "id": "stremio", "name": "Stremio", "repo": [], "aur": ["stremio"] },
+        { "id": "nuvio", "name": "Nuvio", "repo": [], "aur": ["nuviodesktop-bin"] }
+      ]
+    },
+    {
+      "id": "music",
+      "name": "Music apps",
+      "primary": "sonora",
+      "software": [
+        { "id": "sonora", "name": "Sonora", "repo": [], "aur": ["sonora-bin"] },
+        { "id": "spotify", "name": "Spotify", "repo": [], "aur": ["spotify"] }
       ]
     }
   ]
