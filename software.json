@@ -1,0 +1,123 @@
+{
+  "categories": [
+    {
+      "id": "essentials",
+      "name": "Essential tools",
+      "primary": "essentials",
+      "software": [
+        {
+          "id": "essentials",
+          "name": "Git, Python, libnotify, playerctl, JetBrains Mono Nerd Font",
+          "repo": ["git", "python3", "libnotify", "playerctl", "ttf-jetbrains-mono-nerd"],
+          "aur": []
+        }
+      ]
+    },
+    {
+      "id": "shell",
+      "name": "Shell",
+      "primary": "zsh",
+      "software": [
+        { "id": "zsh", "name": "Zsh", "repo": ["zsh"], "aur": [] },
+        { "id": "bash", "name": "Bash", "repo": ["bash"], "aur": [] },
+        { "id": "fish", "name": "Fish", "repo": ["fish"], "aur": [] }
+      ]
+    },
+    {
+      "id": "compositor",
+      "name": "Compositor",
+      "primary": "hyprland",
+      "software": [
+        { "id": "hyprland", "name": "Hyprland", "repo": ["hyprland"], "aur": [] },
+        { "id": "hyprland-git", "name": "Hyprland (git)", "repo": [], "aur": ["hyprland-git"] }
+      ]
+    },
+    {
+      "id": "session",
+      "name": "Lock and idle",
+      "primary": "hyprlock",
+      "software": [
+        { "id": "hyprlock", "name": "hyprlock + hypridle", "repo": ["hyprlock", "hypridle"], "aur": [] },
+        { "id": "hyprlock-git", "name": "hyprlock + hypridle (git)", "repo": [], "aur": ["hyprlock-git", "hypridle-git"] }
+      ]
+    },
+    {
+      "id": "bar",
+      "name": "Status bar",
+      "primary": "waybar",
+      "software": [
+        { "id": "waybar", "name": "Waybar", "repo": ["waybar"], "aur": [] },
+        { "id": "waybar-git", "name": "Waybar (git)", "repo": [], "aur": ["waybar-git"] }
+      ]
+    },
+    {
+      "id": "notifications",
+      "name": "Notifications / OSD",
+      "primary": "quickshell",
+      "software": [
+        { "id": "quickshell", "name": "Quickshell", "repo": ["quickshell"], "aur": [] }
+      ]
+    },
+    {
+      "id": "launcher",
+      "name": "App launcher",
+      "primary": "rofi",
+      "software": [
+        { "id": "rofi", "name": "Rofi", "repo": ["rofi"], "aur": [], "config": { "menu": "rofi -show drun" } },
+        { "id": "wofi", "name": "Wofi", "repo": ["wofi"], "aur": [], "config": { "menu": "wofi --show drun" } },
+        { "id": "fuzzel", "name": "Fuzzel", "repo": ["fuzzel"], "aur": [], "config": { "menu": "fuzzel --dmenu" } }
+      ]
+    },
+    {
+      "id": "terminal",
+      "name": "Terminal emulator",
+      "primary": "kitty",
+      "software": [
+        { "id": "kitty", "name": "Kitty", "repo": ["kitty"], "aur": [], "config": { "terminal": "kitty" } },
+        { "id": "ghostty", "name": "Ghostty", "repo": ["ghostty"], "aur": [], "config": { "terminal": "ghostty" } },
+        { "id": "alacritty", "name": "Alacritty", "repo": ["alacritty"], "aur": [], "config": { "terminal": "alacritty" } },
+        { "id": "wezterm", "name": "WezTerm", "repo": ["wezterm"], "aur": [], "config": { "terminal": "wezterm" } }
+      ]
+    },
+    {
+      "id": "browser",
+      "name": "Web browser",
+      "primary": "helium",
+      "software": [
+        { "id": "helium", "name": "Helium Browser", "repo": [], "aur": ["helium-browser-bin"], "config": { "browser": "helium-browser" } },
+        { "id": "firefox", "name": "Firefox", "repo": ["firefox"], "aur": [], "config": { "browser": "firefox" } },
+        { "id": "chromium", "name": "Chromium", "repo": ["chromium"], "aur": [], "config": { "browser": "chromium" } },
+        { "id": "chrome", "name": "Google Chrome", "repo": [], "aur": ["google-chrome"], "config": { "browser": "google-chrome" } }
+      ]
+    },
+    {
+      "id": "file-manager",
+      "name": "File manager",
+      "primary": "nautilus",
+      "software": [
+        { "id": "nautilus", "name": "Nautilus", "repo": ["nautilus"], "aur": [], "config": { "fileManager": "nautilus" } },
+        { "id": "thunar", "name": "Thunar", "repo": ["thunar"], "aur": [], "config": { "fileManager": "thunar" } },
+        { "id": "nemo", "name": "Nemo", "repo": ["nemo"], "aur": [], "config": { "fileManager": "nemo" } },
+        { "id": "dolphin", "name": "Dolphin", "repo": ["dolphin"], "aur": [], "config": { "fileManager": "dolphin" } }
+      ]
+    },
+    {
+      "id": "wallpaper",
+      "name": "Wallpaper daemon",
+      "primary": "awww",
+      "software": [
+        { "id": "awww", "name": "awww", "repo": ["awww"], "aur": [], "config": { "wallpaper": "awww-daemon & awww restore" } }
+      ]
+    },
+    {
+      "id": "editor",
+      "name": "Terminal editor",
+      "primary": "nvim",
+      "software": [
+        { "id": "nvim", "name": "Neovim", "repo": ["neovim"], "aur": [] },
+        { "id": "vim", "name": "Vim", "repo": ["vim"], "aur": [] },
+        { "id": "helix", "name": "Helix", "repo": ["helix"], "aur": [] }
+      ]
+    }
+  ]
+}

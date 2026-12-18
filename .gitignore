@@ -4,3 +4,4 @@
 *.log
 home/.git-credentials
 home/.histfile
+.config/hypr/apps.lua
