@@ -73,7 +73,7 @@ banner() {
   printf -v line '%*s' 48 ''
   line="${line// /$LINE_CHAR}"
   printf '\n%s╭%s╮%s\n' "$C_CYAN" "$line" "$C_RESET"
-  printf '%s│  %-46s│%s\n' "$C_CYAN" 'DOTFILES INSTALLER' "$C_RESET"
+  printf '%s│  %-46s│%s\n' "$C_CYAN" 'CHERUU INSTALLER' "$C_RESET"
   printf '%s│  %-46s│%s\n' "$C_CYAN" "$subtitle" "$C_RESET"
   printf '%s│  %-46s│%s\n' "$C_CYAN" "target: $TARGET_HOME" "$C_RESET"
   printf '%s╰%s╯%s\n' "$C_CYAN" "$line" "$C_RESET"
@@ -90,12 +90,14 @@ option_line() {
 }
 
 finish() {
-  printf '\n%s%s Done.%s  %smode: %s  ·  target: %s  ·  selected: %d%s\n' \
+  printf '\n%s%s Cheruu Installer · Done.%s  %smode: %s  ·  target: %s  ·  selected: %d%s\n' \
     "$C_GREEN" "$C_BOLD" "$C_RESET" "$C_DIM" "${INSTALL_MODE:-software}" "$TARGET_HOME" "${#SELECTED[@]}" "$C_RESET"
 }
 
 usage() {
   cat <<EOF
+Cheruu Installer
+
 Usage: $0 [--fresh] [--software ID|CATEGORY ...]
 
   (no flags)        Link dotfiles into $TARGET_HOME
