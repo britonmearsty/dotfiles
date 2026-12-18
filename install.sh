@@ -130,9 +130,26 @@ pacman_cmd() {
   if [ "$(id -u)" -eq 0 ]; then
     printf '%s\n' pacman
   else
-    command -v sudo >/dev/null 2>&1 || { echo "error: sudo is needed for package installs" >&2; exit 1; }
     printf '%s\n' sudo pacman
   fi
+}
+
+sudo_prompt_ok() {
+  # Refresh the sudo timestamp once (interactive prompt when needed) so the
+  # later pacman/systemctl calls never fail mid-install.
+  [ "$(id -u)" -eq 0 ] && return 0
+  command -v sudo >/dev/null 2>&1 || return 1
+  sudo -v >/dev/null 2>&1
+}
+
+require_sudo_for_packages() {
+  if sudo_prompt_ok; then
+    return 0
+  fi
+  warn "sudo credentials are required to install repository packages."
+  warn "run the installer in a terminal (sudo will prompt), or configure"
+  warn "passwordless sudo; skipping repository package installation."
+  return 1
 }
 
 as_target_user() {
@@ -333,6 +350,11 @@ install_system() {
 ensure_python() {
   command -v python3 >/dev/null 2>&1 && return 0
   [ -f "$MANIFEST" ] || { echo "error: missing $MANIFEST" >&2; exit 1; }
+  if ! sudo_prompt_ok; then
+    echo "error: python3 is missing and sudo is unavailable to install it." >&2
+    echo "       run the installer from a terminal so sudo can prompt." >&2
+    exit 1
+  fi
   warn "python3 not found; installing it to read the manifest"
   local -a pc
   pc="$(pacman_cmd)"
@@ -582,6 +604,10 @@ install_aur_helper() {
   pc=($pc)
 
   log "install build tools: base-devel git"
+  if [ "$(id -u)" -ne 0 ] && ! sudo_prompt_ok; then
+    warn "sudo unavailable; cannot install base-devel for the $helper build"
+    return 1
+  fi
   "${pc[@]}" -S --needed --noconfirm base-devel git
 
   local tmpdir
@@ -664,12 +690,29 @@ install_packages() {
   done
 
   if [ "${#repo[@]}" -gt 0 ]; then
-    local -a pc
-    pc="$(pacman_cmd)"
-    # shellcheck disable=SC2206
-    pc=($pc)
-    log "install repo packages: ${repo[*]}"
-    "${pc[@]}" -S --needed --noconfirm "${repo[@]}"
+    if ! sudo_prompt_ok; then
+      warn "repository packages skipped: ${repo[*]}"
+      warn "install them manually with: pacman -S --needed ${repo[*]}"
+    else
+      # Drop names missing from the sync DBs so one typo cannot abort the
+      # whole transaction; report what was dropped.
+      local -a valid=()
+      for pkg in "${repo[@]}"; do
+        if pacman -Si --print-format '%n' "$pkg" >/dev/null 2>&1; then
+          valid+=("$pkg")
+        else
+          warn "repo package not found in sync DBs, skipping: $pkg"
+        fi
+      done
+      if [ "${#valid[@]}" -gt 0 ]; then
+        local -a pc
+        pc="$(pacman_cmd)"
+        # shellcheck disable=SC2206
+        pc=($pc)
+        log "install repo packages: ${valid[*]}"
+        "${pc[@]}" -S --needed --noconfirm "${valid[@]}"
+      fi
+    fi
   fi
 
   if [ "${#aur[@]}" -gt 0 ]; then
@@ -690,11 +733,21 @@ install_packages() {
 
 selected_packages() {
   # Print every repo/aur package name covered by the current selection.
+  # Repo/aur lists arrive comma-joined from the manifest reader, so split on
+  # commas exactly like install_packages does.
   local id pkg
   local -a pkgs=()
   local -A seen=()
   for id in "${SELECTED[@]:-}"; do
-    for pkg in ${OPTION_REPO[$id]:-} ${OPTION_AUR[$id]:-}; do
+    IFS=',' read -r -a pkgs <<< "${OPTION_REPO[$id]:-}"
+    for pkg in "${pkgs[@]:-}"; do
+      [ -n "$pkg" ] || continue
+      [ -n "${seen[$pkg]:-}" ] && continue
+      seen["$pkg"]=1
+      printf '%s\n' "$pkg"
+    done
+    IFS=',' read -r -a pkgs <<< "${OPTION_AUR[$id]:-}"
+    for pkg in "${pkgs[@]:-}"; do
       [ -n "$pkg" ] || continue
       [ -n "${seen[$pkg]:-}" ] && continue
       seen["$pkg"]=1
@@ -742,7 +795,7 @@ post_install() {
         enable_system_service ufw.service
         if [ "$(id -u)" -eq 0 ]; then
           ufw --force enable >/dev/null 2>&1 && status set "ufw firewall enabled"
-        elif command -v sudo >/dev/null 2>&1; then
+        elif sudo_prompt_ok; then
           sudo ufw --force enable >/dev/null 2>&1 && status set "ufw firewall enabled"
         fi
         ;;
@@ -773,9 +826,9 @@ post_install() {
 
   if selection_has zsh && [ -x /usr/bin/zsh ]; then
     if [ "$(id -u)" -eq 0 ]; then
-      chsh -s /usr/bin/zsh "$TARGET_USER" && status set "login shell for $TARGET_USER: zsh"
-    elif command -v sudo >/dev/null 2>&1; then
-      sudo chsh -s /usr/bin/zsh "$TARGET_USER" && status set "login shell for $TARGET_USER: zsh"
+      chsh -s /usr/bin/zsh "$TARGET_USER" >/dev/null 2>&1 && status set "login shell for $TARGET_USER: zsh"
+    elif sudo_prompt_ok; then
+      sudo chsh -s /usr/bin/zsh "$TARGET_USER" >/dev/null 2>&1 && status set "login shell for $TARGET_USER: zsh"
     else
       warn "sudo unavailable; run 'chsh -s /usr/bin/zsh' manually"
     fi
