@@ -103,6 +103,12 @@ install_user() {
     done
   fi
 
+  # ~/Pictures/wallpapers -> dotfiles/wallpapers
+  if [ -d "$DOTFILES/wallpapers" ]; then
+    mkdir -p "$TARGET_HOME/Pictures"
+    link "$DOTFILES/wallpapers" "$TARGET_HOME/Pictures/wallpapers"
+  fi
+
   set_preferences
 }
 

@@ -25,7 +25,7 @@ command -v awww-daemon >/dev/null 2>&1 || die "awww-daemon not found."
 find_images() {
   local dir=$1
   shift
-  find "$dir" -maxdepth 1 -type f \
+  find -H "$dir" -maxdepth 1 -type f \
     \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \
     -o -iname '*.webp' -o -iname '*.gif' -o -iname '*.bmp' \) \
     "$@" 2>/dev/null
