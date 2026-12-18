@@ -15,6 +15,7 @@ fi
 APPS_FILE="$TARGET_HOME/.config/hypr/apps.lua"
 AUR_HELPER=""
 AUR_CHOICE=""
+INSTALL_MODE=""
 
 log()  { printf '%s\n' "$*"; }
 warn() { printf 'warn    %s\n' "$*" >&2; }
@@ -25,12 +26,14 @@ Usage: $0 [--fresh] [--software ID|CATEGORY ...]
 
   (no flags)        Link dotfiles into $TARGET_HOME
   --fresh           Link dotfiles, install system files, set up yay/paru,
-                    install software (one prompt per category), and set prefs
+                    then ask for default or manual software selection
   --software ...    Install only the listed software IDs or categories
                     (a category installs every option in it)
   -h, --help        Show this help and the available software
 
-Prompts accept multiple choices: "1,3", "all", or Enter for the primary.
+--fresh first asks: 1) default = every category's recommended option (*),
+                    2) manual = pick software category by category.
+Manual prompts accept multiple choices: "1,3", "all", Enter for the primary.
 
 Software choices live in $MANIFEST.
 EOF
@@ -209,6 +212,30 @@ add_selection() {
     [ "$seen" = "$id" ] && return
   done
   SELECTED+=("$id")
+}
+
+prompt_install_mode() {
+  printf '\nChoose installation mode:\n'
+  printf '  1) Default - install the recommended option in every category\n'
+  printf '  2) Manual - pick software category by category\n'
+  local answer=""
+  if read -r -p "  Choose 1-2 [default: 1]: " answer 2>/dev/null </dev/tty; then
+    :
+  else
+    log "  non-interactive; using default"
+  fi
+  case "$answer" in
+    2|manual|Manual|MANUAL) INSTALL_MODE="manual" ;;
+    *) INSTALL_MODE="default" ;;
+  esac
+  log "installation mode: $INSTALL_MODE"
+}
+
+select_defaults() {
+  local cat
+  for cat in "${CATEGORIES[@]}"; do
+    add_selection "${CATEGORY_PRIMARY[$cat]}"
+  done
 }
 
 prompt_software() {
@@ -474,13 +501,18 @@ fresh_install() {
     echo "error: --fresh takes no arguments (use --software for specific software)" >&2
     exit 2
   fi
+  prompt_install_mode
   install_user
   if ensure_sudo; then
     install_system
   fi
   ensure_aur_helper || true
   load_software
-  prompt_software
+  if [ "$INSTALL_MODE" = "manual" ]; then
+    prompt_software
+  else
+    select_defaults
+  fi
   generate_apps_file
   install_packages
   set_preferences
