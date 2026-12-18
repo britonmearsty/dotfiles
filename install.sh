@@ -17,8 +17,82 @@ AUR_HELPER=""
 AUR_CHOICE=""
 INSTALL_MODE=""
 
-log()  { printf '%s\n' "$*"; }
-warn() { printf 'warn    %s\n' "$*" >&2; }
+# --- output theme -----------------------------------------------------------
+
+C_COLOR=0
+if [[ -t 1 && -z ${NO_COLOR:-} ]]; then
+  C_COLOR=1
+fi
+
+if (( C_COLOR )); then
+  C_RESET=$'\033[0m'
+  C_BOLD=$'\033[1m'
+  C_DIM=$'\033[2m'
+  C_BLUE=$'\033[34m'
+  C_CYAN=$'\033[36m'
+  C_GREEN=$'\033[32m'
+  C_YELLOW=$'\033[33m'
+  C_RED=$'\033[31m'
+  C_MAGENTA=$'\033[35m'
+else
+  C_RESET='' C_BOLD='' C_DIM=''
+  C_BLUE='' C_CYAN='' C_GREEN=''
+  C_YELLOW='' C_RED='' C_MAGENTA=''
+fi
+
+if [[ "${LC_ALL:-${LC_CTYPE:-${LANG:-}}}" == *[Uu][Tt][Ff]* || "${LC_ALL:-${LC_CTYPE:-${LANG:-}}}" == *[Uu][Tt][Ff]8 ]]; then
+  ICON_OK='✓' ICON_LINK='→' ICON_WARN='!' ICON_ARROW='▸' LINE_CHAR='─'
+else
+  ICON_OK='+' ICON_LINK='->' ICON_WARN='!' ICON_ARROW='>' LINE_CHAR='-'
+fi
+
+log()  { printf '%s%s%s\n' "$C_DIM" "$*" "$C_RESET"; }
+warn() { printf '%s%s warn  %s%s\n' "$C_YELLOW" "$ICON_WARN" "$*" "$C_RESET" >&2; }
+
+status() {
+  local kind="$1" color icon label
+  shift
+  case "$kind" in
+    ok)     color="$C_GREEN"  icon="$ICON_OK"    label='ok' ;;
+    link)   color="$C_CYAN"   icon="$ICON_LINK"  label='link' ;;
+    copy)   color="$C_BLUE"   icon="$ICON_LINK"  label='copy' ;;
+    backup) color="$C_YELLOW" icon="$ICON_ARROW" label='backup' ;;
+    set)    color="$C_GREEN"  icon="$ICON_OK"    label='set' ;;
+    skip)   color="$C_DIM"    icon='-'           label='skip' ;;
+    *)      color="$C_DIM"    icon='*'           label="$kind" ;;
+  esac
+  printf '  %s%s%s %-6s %s\n' "$color" "$icon" "$C_RESET" "$label" "$*"
+}
+
+section() {
+  printf '\n%s%s %s%s\n' "$C_BOLD$C_BLUE" "$ICON_ARROW" "$1" "$C_RESET"
+}
+
+banner() {
+  local subtitle="$1" line
+  printf -v line '%*s' 48 ''
+  line="${line// /$LINE_CHAR}"
+  printf '\n%s╭%s╮%s\n' "$C_CYAN" "$line" "$C_RESET"
+  printf '%s│  %-46s│%s\n' "$C_CYAN" 'DOTFILES INSTALLER' "$C_RESET"
+  printf '%s│  %-46s│%s\n' "$C_CYAN" "$subtitle" "$C_RESET"
+  printf '%s│  %-46s│%s\n' "$C_CYAN" "target: $TARGET_HOME" "$C_RESET"
+  printf '%s╰%s╯%s\n' "$C_CYAN" "$line" "$C_RESET"
+}
+
+option_line() {
+  local index="$1" name="$2" id="$3" primary="$4"
+  local color="$C_DIM" marker=' '
+  if [ "$id" = "$primary" ]; then
+    color="$C_GREEN" marker='*'
+  fi
+  printf '  %s%s%s %2d) %s%-26s%s %s%s%s\n' \
+    "$color" "$marker" "$C_RESET" "$index" "$C_BOLD" "$name" "$C_RESET" "$C_DIM" "$id" "$C_RESET"
+}
+
+finish() {
+  printf '\n%s%s Done.%s  %smode: %s  ·  target: %s  ·  selected: %d%s\n' \
+    "$C_GREEN" "$C_BOLD" "$C_RESET" "$C_DIM" "${INSTALL_MODE:-software}" "$TARGET_HOME" "${#SELECTED[@]}" "$C_RESET"
+}
 
 usage() {
   cat <<EOF
@@ -34,6 +108,7 @@ Usage: $0 [--fresh] [--software ID|CATEGORY ...]
 --fresh first asks: 1) default = every category's recommended option (*),
                     2) manual = pick software category by category.
 Manual prompts accept multiple choices: "1,3", "all", Enter for the primary.
+Colors are used only on a TTY; set NO_COLOR=1 to disable them.
 
 Software choices live in $MANIFEST.
 EOF
@@ -47,18 +122,18 @@ link() {
     local current
     current="$(readlink -- "$dst")"
     if [ "$current" = "$src" ]; then
-      log "ok      $dst"
+      status ok "$dst"
       return
     fi
     rm -- "$dst"
   elif [ -e "$dst" ]; then
     local backup="$dst.bak.$(date +%Y%m%d%H%M%S)"
     mv -- "$dst" "$backup"
-    log "backup  $dst -> $backup"
+    status backup "$dst -> $backup"
   fi
 
   ln -s -- "$src" "$dst"
-  log "link    $dst -> $src"
+  status link "$dst -> $src"
 }
 
 copy_system() {
@@ -79,12 +154,13 @@ copy_system() {
   else
     "${sudo_cmd[@]}" cp -a -- "$src" "$dst"
   fi
-  log "copy    $src -> $dst"
+  status copy "$src -> $dst"
 }
 
 set_preferences() {
+  section "Preferences"
   if ! command -v gsettings >/dev/null 2>&1; then
-    log "skip    dark mode preference (gsettings not found)"
+    status skip "dark mode preference (gsettings not found)"
     return
   fi
 
@@ -99,13 +175,14 @@ set_preferences() {
 
   if "${run[@]}" env HOME="$TARGET_HOME" DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-$bus}" \
        gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'; then
-    log "set     org.gnome.desktop.interface color-scheme = prefer-dark"
+    status set "org.gnome.desktop.interface color-scheme = prefer-dark"
   else
     warn "could not set dark mode preference"
   fi
 }
 
 install_user() {
+  section "Linking dotfiles"
   if [ -d "$DOTFILES/.config" ]; then
     mkdir -p "$TARGET_HOME/.config"
     for src in "$DOTFILES/.config"/*; do
@@ -138,6 +215,7 @@ install_user() {
 }
 
 install_system() {
+  section "System files"
   if [ -f "$DOTFILES/system/sddm/sddm.conf" ]; then
     copy_system "$DOTFILES/system/sddm/sddm.conf" "/etc/sddm.conf"
   fi
@@ -215,11 +293,11 @@ add_selection() {
 }
 
 prompt_install_mode() {
-  printf '\nChoose installation mode:\n'
-  printf '  1) Default - install the recommended option in every category\n'
-  printf '  2) Manual - pick software category by category\n'
+  section "Installation mode"
+  option_line 1 'Default - recommended option in every category' default default
+  option_line 2 'Manual - pick software category by category' manual default
   local answer=""
-  if read -r -p "  Choose 1-2 [default: 1]: " answer 2>/dev/null </dev/tty; then
+  if read -r -p "  ${C_CYAN}Choose${C_RESET} 1-2 [default: 1]: " answer 2>/dev/null </dev/tty; then
     :
   else
     log "  non-interactive; using default"
@@ -248,16 +326,16 @@ prompt_software() {
     opts=(${CATEGORY_OPTIONS[$cat]:-})
     [ "${#opts[@]}" -gt 0 ] || continue
 
-    printf '\n%s [%s]\n' "${CATEGORY_NAME[$cat]}" "$cat"
+    section "${CATEGORY_NAME[$cat]} [$cat]"
     default_index=1
     for i in "${!opts[@]}"; do
       opt="${opts[$i]}"
       [ "$opt" = "$primary" ] && default_index=$((i + 1))
-      printf '  %d) %-24s %s\n' "$((i + 1))" "${OPTION_NAME[$opt]}" "${opt}"
+      option_line "$((i + 1))" "${OPTION_NAME[$opt]}" "$opt" "$primary"
     done
 
     answer=""
-    if read -r -p "  Choose 1-${#opts[@]} (Enter=$default_index, a=all, s=skip; comma-separated for multiple): " answer 2>/dev/null </dev/tty; then
+    if read -r -p "  ${C_CYAN}Choose${C_RESET} 1-${#opts[@]} (Enter=$default_index, a=all, s=skip; comma-separated for multiple): " answer 2>/dev/null </dev/tty; then
       :
     else
       log "  non-interactive; using ${primary}"
@@ -358,10 +436,11 @@ detect_aur_helper() {
 }
 
 prompt_aur_helper() {
-  printf '\nNo AUR helper found. Choose one to install:\n'
-  printf '  1) yay (default)\n  2) paru\n  s) skip (AUR packages will be skipped)\n'
+  option_line 1 'yay (default)' yay yay
+  option_line 2 'paru' paru yay
+  printf '     %ss%s skip AUR packages\n' "$C_DIM" "$C_RESET"
   local answer=""
-  if read -r -p "  Choose 1-2 [default: 1]: " answer 2>/dev/null </dev/tty; then
+  if read -r -p "  ${C_CYAN}Choose${C_RESET} 1-2 [default: 1]: " answer 2>/dev/null </dev/tty; then
     :
   else
     log "  non-interactive; using yay"
@@ -410,6 +489,7 @@ install_aur_helper() {
 }
 
 ensure_aur_helper() {
+  section "AUR helper"
   if detect_aur_helper; then
     log "using AUR helper: $AUR_HELPER"
     return 0
@@ -436,6 +516,7 @@ selections_have_aur() {
 
 install_packages() {
   [ "${#SELECTED[@]}" -gt 0 ] || return 0
+  section "Installing packages"
 
   local -a repo=() aur=()
   local -A seen_repo=() seen_aur=()
@@ -502,11 +583,13 @@ fresh_install() {
     exit 2
   fi
   prompt_install_mode
+  banner "fresh install - $INSTALL_MODE"
   install_user
   if ensure_sudo; then
     install_system
   fi
   ensure_aur_helper || true
+  section "Software selection"
   load_software
   if [ "$INSTALL_MODE" = "manual" ]; then
     prompt_software
@@ -524,6 +607,8 @@ software_install() {
     usage >&2
     exit 2
   fi
+  banner "software install"
+  section "Software selection"
   load_software
   resolve_selections "$@"
   if selections_have_aur; then
@@ -548,6 +633,7 @@ case "${1:-}" in
     list_software
     ;;
   "")
+    banner "link only"
     install_user
     set_preferences
     ;;
@@ -558,4 +644,4 @@ case "${1:-}" in
     ;;
 esac
 
-log "Done."
+finish
