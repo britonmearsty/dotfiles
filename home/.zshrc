@@ -24,6 +24,8 @@ alias md='mkdir'
 alias rd='rm -rf'
 alias vim='nvim'
 alias zl='source ~/.zshrc'
+alias cc='gcc'
+alias cp='g++'
 
 # ─────────────────────────────────────────────────────────────
 #  Prompt — pure zsh, one line, no plugins
@@ -55,3 +57,10 @@ export PATH="$HOME/.cargo/bin:$PATH"
 export PATH=$PATH:/home/briton/.spicetify
 autoload bashcompinit
 bashcompinit
+
+export ANDROID_HOME="$HOME/android-sdk" # or /opt/android-sdk if using the AUR package
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools"
+autoload bashcompinit
+bashcompinit
+source "/home/briton/.local/share/bash-completion/completions/am"
