@@ -52,6 +52,7 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("awww-daemon & awww restore ")
   hl.exec_cmd("quickshell -c osd")
   hl.exec_cmd("~/.local/bin/battery-notify")
+  hl.exec_cmd("command -v hypridle >/dev/null 2>&1 && hypridle")
 end)
 
 -------------------------------
@@ -315,6 +316,7 @@ end
 
 hl.bind(mainMod .. " + O", toggle_float_pin, { description = "Float and pin window across workspaces" })
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(menu))
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"), { description = "Lock screen" })
 hl.bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd("~/.local/bin/powermenu.sh"))
 hl.bind(mainMod .. " + SHIFT + RETURN", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + ALT + SPACE", hl.dsp.exec_cmd("rofi -show run"))
