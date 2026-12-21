@@ -562,12 +562,15 @@ install_aur_helper() {
     run=(runuser -u "$TARGET_USER" -- env HOME="$TARGET_HOME")
   fi
 
-  log "build $helper from the AUR"
-  "${run[@]}" git clone --depth 1 "https://aur.archlinux.org/${helper}.git" "$tmpdir/$helper"
+  local build_pkg="$helper"
+  [ "$helper" = "yay" ] && build_pkg="yay-bin"
+
+  log "build $build_pkg from the AUR"
+  "${run[@]}" git clone --depth 1 "https://aur.archlinux.org/${build_pkg}.git" "$tmpdir/$build_pkg"
   if [ "${#run[@]}" -gt 0 ]; then
-    "${run[@]}" bash -c 'cd "$1" && makepkg -si --noconfirm' bash "$tmpdir/$helper"
+    "${run[@]}" bash -c 'cd "$1" && makepkg -si --noconfirm' bash "$tmpdir/$build_pkg"
   else
-    (cd "$tmpdir/$helper" && makepkg -si --noconfirm)
+    (cd "$tmpdir/$build_pkg" && makepkg -si --noconfirm)
   fi
   rm -rf "$tmpdir"
 
