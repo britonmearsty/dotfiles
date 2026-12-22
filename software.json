@@ -79,7 +79,7 @@
     ],
     "aur": [
       "android-sdk-cmdline-tools-latest",
-      "zen-browser-bin",
+      "google-chrome",
       "nuviodesktop-bin",
       "sonora-bin",
       "yay-bin"

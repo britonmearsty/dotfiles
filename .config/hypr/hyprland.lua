@@ -42,7 +42,7 @@ apps = ok and apps or {}
 local terminal = apps.terminal or "kitty"
 local fileManager = apps.fileManager or "nautilus"
 local menu = apps.menu or "rofi -show drun"
-local browser = apps.browser or "zen-browser"
+local browser = apps.browser or "google-chrome-stable"
 local polkit = apps.polkit or "hyprpolkitagent"
 local notifications = apps.notifications or "quickshell"
 
