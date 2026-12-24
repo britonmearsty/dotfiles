@@ -1,8 +1,37 @@
 # Nushell configuration — linked from dotfiles/.config/nushell/config.nu
 
+# Palette matching kitty.conf's #1a1b26 background.
+const palette = {
+  blue: "#7aa2f7"
+  purple: "#bb9af7"
+  green: "#9ece6a"
+  yellow: "#e0af68"
+  red: "#f7768e"
+  cyan: "#7dcfff"
+  comment: "#565f89"
+}
+
 $env.config = ($env.config | merge deep {
   show_banner: false
   history: { max_size: 1000 }
+  color_config: {
+    shape_internalcall: { fg: $palette.blue, attr: b }
+    shape_external: $palette.cyan
+    shape_external_resolved: { fg: $palette.green, attr: b }
+    shape_string: $palette.green
+    shape_int: { fg: $palette.purple, attr: b }
+    shape_float: { fg: $palette.purple, attr: b }
+    shape_variable: $palette.purple
+    shape_keyword: { fg: $palette.blue, attr: b }
+    shape_flag: { fg: $palette.yellow, attr: b }
+    shape_operator: $palette.yellow
+    shape_pipe: { fg: $palette.purple, attr: b }
+    shape_redirection: { fg: $palette.purple, attr: b }
+    shape_directory: $palette.cyan
+    shape_filepath: $palette.cyan
+    shape_bool: $palette.cyan
+    hints: $palette.comment
+  }
   prompt: {
     indicator: ""
     left: {||
@@ -31,24 +60,25 @@ $env.config = ($env.config | merge deep {
           let head = ($head | split row '...' | first | str replace 'No commits yet on ' '')
           let head = if $head == 'HEAD (no branch)' { 'detached' } else { $head }
           let dirty = if ($lines | length) > 1 { '*' } else { '' }
-          $"  (ansi --escape '38;5;141m')($head)($dirty)(ansi reset)"
+          $"  (ansi $palette.purple)($head)($dirty)(ansi reset)"
         } else {
           ""
         }
       } catch { "" })
 
-      let arrow = if ($env.LAST_EXIT_CODE? | default 0) == 0 {
-        "38;5;114m"
+      let arrow_color = if ($env.LAST_EXIT_CODE? | default 0) == 0 {
+        $palette.green
       } else {
-        "38;5;203m"
+        $palette.red
       }
-      $"(ansi --escape '38;5;109m')($dir)(ansi reset)($branch)  (ansi --escape $arrow)→(ansi reset) "
+      $"(ansi $palette.blue)($dir)(ansi reset)($branch)  (ansi $arrow_color)→(ansi reset) "
     }
   }
 })
 
 # CLI aliases for the tools installed by software.json.
 alias cat = bat
+alias ls = eza --long --icons
 alias l = ls
 alias la = ls -a
 alias c = clear

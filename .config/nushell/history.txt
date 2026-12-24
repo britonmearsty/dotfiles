@@ -47,3 +47,33 @@ c
 cd
 cd dotfiles
 ls
+lazygit
+c
+cd
+cd rust
+c
+;
+s
+cs
+c
+cd dotfiles
+z rust
+cd
+c
+cd Learn/rust/
+cd
+cd rust
+z rust
+c
+print $env.config.color_config.shape_internalcall
+exit
+print $env.config.color_config.shape_internalcall.fg
+exit
+sd
+cd dotfiles
+./install.sh --fresh
+c
+ansi $palette.blue
+j
+c
+ansi
