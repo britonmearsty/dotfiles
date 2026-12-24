@@ -78,7 +78,6 @@ $env.config = ($env.config | merge deep {
 
 # CLI aliases for the tools installed by software.json.
 alias cat = bat
-alias ls = eza --long --icons
 alias l = ls
 alias la = ls -a
 alias c = clear

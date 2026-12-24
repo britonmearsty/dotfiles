@@ -77,3 +77,50 @@ ansi $palette.blue
 j
 c
 ansi
+lazygit
+x
+c
+z Projects/
+l
+cd monday/
+l
+c
+opencode 
+cd
+z monday
+c
+l
+qmake
+c
+l
+nvim .
+./build/dev/monday
+c
+ls
+ls --tree
+ls --tree 2
+ls --tree=2
+c
+ls
+la
+alias=alias
+c
+la
+alias ls = ls
+ls
+c
+ls
+ls --tree
+c
+ls | where "cmake"
+ls | where cmkae
+ls | where cmake
+c
+ls | where c
+ls | where "c"
+c
+man where
+where -h
+ls
+cd dotfiles/
+nvim .config/nushell/
