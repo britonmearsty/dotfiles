@@ -87,7 +87,7 @@ finish() {
   printf '%s│  %-46s│%s\n' "$C_CYAN" "target: $TARGET_HOME" "$C_RESET"
   printf '%s╰%s╯%s\n' "$C_CYAN" "$(line48)" "$C_RESET"
   if [ $(( ${#INSTALL_REPO[@]} + ${#INSTALL_AUR[@]} )) -gt 0 ]; then
-    hint "log out and back in for the zsh login shell to take effect"
+    hint "log out and back in for the Nushell login shell to take effect"
     hint "reboot to start from SDDM with the new theme"
   fi
 }
@@ -285,6 +285,15 @@ install_user() {
       link "$src" "$TARGET_HOME/$name"
     done
   fi
+
+  # Remove stale zsh links from before the switch to Nushell.
+  for name in .zshrc .zprofile; do
+    dst="$TARGET_HOME/$name"
+    if [ -L "$dst" ] && [[ "$(readlink -- "$dst")" == "$DOTFILES"/home/* ]]; then
+      rm -- "$dst"
+      status ok "removed stale link $dst"
+    fi
+  done
 
   if [ -d "$DOTFILES/scripts" ]; then
     mkdir -p "$TARGET_HOME/.local/bin"
@@ -708,13 +717,13 @@ post_install() {
     fi
   fi
 
-  if has_pkg zsh && [ -x /usr/bin/zsh ]; then
+  if has_pkg nushell && [ -x /usr/bin/nu ]; then
     if [ "$(id -u)" -eq 0 ]; then
-      chsh -s /usr/bin/zsh "$TARGET_USER" >/dev/null 2>&1 && status set "login shell for $TARGET_USER: zsh"
+      chsh -s /usr/bin/nu "$TARGET_USER" >/dev/null 2>&1 && status set "login shell for $TARGET_USER: nushell"
     elif sudo_prompt_ok; then
-      sudo chsh -s /usr/bin/zsh "$TARGET_USER" >/dev/null 2>&1 && status set "login shell for $TARGET_USER: zsh"
+      sudo chsh -s /usr/bin/nu "$TARGET_USER" >/dev/null 2>&1 && status set "login shell for $TARGET_USER: nushell"
     else
-      warn "sudo unavailable; run 'chsh -s /usr/bin/zsh' manually"
+      warn "sudo unavailable; run 'chsh -s /usr/bin/nu' manually"
     fi
   fi
 

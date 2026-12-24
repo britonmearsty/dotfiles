@@ -1,0 +1,49 @@
+print "banner=$env.config.show_banner"
+print (scope aliases | where name in ["z" "cat" "ls"] | select name)
+exit
+print (scope aliases | where name == z | length)
+print (scope aliases | where name == cat | length)
+print $env.config.show_banner
+exit
+print (scope aliases | where name == z | length)
+print (scope aliases | where name == cat | length)
+print $env.config.show_banner
+exit
+print (scope aliases | where name == z | length)
+print (scope aliases | where name == cat | length)
+print $env.config.show_banner
+exit
+l
+ls
+clear
+ls
+ls | detect columns 
+c
+eza
+ls
+cd dotfiles/
+l
+cd system/
+l
+cd ..
+cd scripts/
+l
+cd
+l
+cd .config/
+ls
+cd
+cd dotfiles/
+ls
+c
+l
+la
+cd .config/nushell/
+l
+nvim .
+cd dotfiles/
+cd dotfiles
+c
+cd
+cd dotfiles
+ls

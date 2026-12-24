@@ -43,6 +43,7 @@
       "noto-fonts",
       "noto-fonts-cjk",
       "noto-fonts-emoji",
+      "nushell",
       "odin",
       "opencode",
       "papirus-icon-theme",
@@ -71,11 +72,7 @@
       "xdg-desktop-portal-hyprland",
       "xdg-user-dirs",
       "yt-dlp",
-      "zoxide",
-      "zsh",
-      "zsh-autosuggestions",
-      "zsh-completions",
-      "zsh-syntax-highlighting"
+      "zoxide"
     ],
     "aur": [
       "android-sdk-cmdline-tools-latest",
