@@ -321,6 +321,9 @@ install_system() {
   if [ -f "$DOTFILES/system/sddm/sddm.conf" ]; then
     copy_system "$DOTFILES/system/sddm/sddm.conf" "/etc/sddm.conf"
   fi
+  if [ -f "$DOTFILES/system/sddm/10-theme.conf" ]; then
+    copy_system "$DOTFILES/system/sddm/10-theme.conf" "/etc/sddm.conf.d/10-theme.conf"
+  fi
   local orbital="$DOTFILES/system/orbital-clock-sddm/orbital"
   if [ -d "$orbital" ]; then
     local -a root=()
