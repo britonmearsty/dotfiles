@@ -26,7 +26,7 @@ case "${chosen}" in
     fi
     ;;
   "  Suspend")  systemctl suspend ;;
-  "󰍃  Logout")   hyprctl dispatch exit ;;
+  "󰍃  Logout")   hyprctl dispatch 'hl.dsp.exit()' ;;
   "  Reboot")   systemctl reboot ;;
   "  Shutdown") systemctl poweroff ;;
 esac

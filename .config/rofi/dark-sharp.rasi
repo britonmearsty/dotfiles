@@ -4,16 +4,16 @@
  *******************************************************************************/
 
 * {
-    bg:            #1113151a;
-    bg-alt:        #1a1f2633;
-    bg-selected:   #7dcfff22;
-    fg:            #d2d8de;
-    fg-muted:      #8a9199;
-    fg-selected:   #f2f6fa;
-    border:        #ffffff14;
-    border-accent: #7dcfffd9;
-    accent:        #9bb3ca;
-    urgent:        #d47c7c;
+    bg:            #1e1e2e1a;
+    bg-alt:        #31324433;
+    bg-selected:   #cba6f722;
+    fg:            #cdd6f4;
+    fg-muted:      #a6adc8;
+    fg-selected:   #cdd6f4;
+    border:        #45475a14;
+    border-accent: #89b4fad9;
+    accent:        #b4befe;
+    urgent:        #f38ba8;
 
     background-color: transparent;
     text-color:       @fg;

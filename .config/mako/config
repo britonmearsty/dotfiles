@@ -1,0 +1,20 @@
+background-color=#1e1e2e
+text-color=#cdd6f4
+border-color=#89b4fa
+progress-color=over #313244
+
+font="JetBrainsMono Nerd Font 11"
+width=350
+height=120
+margin=10
+padding=12
+border-size=2
+border-radius=0
+default-timeout=5000
+ignore-timeout=0
+max-visible=5
+layer=overlay
+anchor=top-right
+
+[urgency=high]
+border-color=#fab387

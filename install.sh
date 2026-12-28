@@ -250,21 +250,24 @@ install_user() {
   fi
 
   # waybar: templates are tracked, config.jsonc/style.css/.mode/.bg are
-  # generated at runtime inside the target copy.
+  # generated at runtime inside the target copy. Regenerate the derived files
+  # on every install so template updates never leave a stale/mismatched bar.
   local wb="$TARGET_HOME/.config/waybar"
   if [ -L "$wb" ]; then
     rm -- "$wb"
     status backup "replaced symlink $wb with a runtime copy"
   fi
   mkdir -p "$wb"
-  for name in config-horizontal.jsonc config-vertical.jsonc style-horizontal.css style-vertical.css; do
+  for name in config-horizontal.jsonc config-vertical.jsonc style-horizontal.css style-vertical.css colors.css; do
     src="$DOTFILES/.config/waybar/$name"
     [ -f "$src" ] && cp -f -- "$src" "$wb/$name"
   done
-  [ -f "$wb/config.jsonc" ] || cp -- "$wb/config-horizontal.jsonc" "$wb/config.jsonc"
-  [ -f "$wb/style.css" ] || cp -- "$wb/style-horizontal.css" "$wb/style.css"
   [ -f "$wb/.mode" ] || printf 'horizontal\n' > "$wb/.mode"
-  [ -f "$wb/.bg" ] || printf 'opaque\n' > "$wb/.bg"
+  [ -f "$wb/.bg" ]  || printf 'opaque\n' > "$wb/.bg"
+  WAYBAR_DIR="$wb" "$DOTFILES/scripts/waybar-apply.sh" --no-reload
+  if [ "$(id -u)" -eq 0 ] && [ "$TARGET_USER" != "root" ]; then
+    chown -R "$TARGET_USER:$TARGET_UID" "$wb"
+  fi
   status copy "waybar templates -> $wb"
 
   # qt6ct: rendered so the color scheme path points at the target home.

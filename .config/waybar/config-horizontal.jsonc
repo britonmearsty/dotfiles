@@ -30,7 +30,7 @@
   ],
 
   "custom/launcher": {
-    "format": "",
+    "format": "󰌑",
     "tooltip": false,
     "cursor": "default",
     "on-click": "rofi -show drun"
@@ -39,56 +39,61 @@
   "custom/ws1": {
     "exec": "~/.local/bin/ws.sh 1",
     "return-type": "json",
-    "interval": 0.5,
+    "exec-on-event": false,
+    "restart-interval": 2,
     "tooltip": false,
     "cursor": "default",
-    "on-click": "hyprctl dispatch workspace 1",
-    "on-scroll-up": "hyprctl dispatch workspace e-1",
-    "on-scroll-down": "hyprctl dispatch workspace e+1"
+    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 1 })'",
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
   },
 
   "custom/ws2": {
     "exec": "~/.local/bin/ws.sh 2",
     "return-type": "json",
-    "interval": 0.5,
+    "exec-on-event": false,
+    "restart-interval": 2,
     "tooltip": false,
     "cursor": "default",
-    "on-click": "hyprctl dispatch workspace 2",
-    "on-scroll-up": "hyprctl dispatch workspace e-1",
-    "on-scroll-down": "hyprctl dispatch workspace e+1"
+    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 2 })'",
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
   },
 
   "custom/ws3": {
     "exec": "~/.local/bin/ws.sh 3",
     "return-type": "json",
-    "interval": 0.5,
+    "exec-on-event": false,
+    "restart-interval": 2,
     "tooltip": false,
     "cursor": "default",
-    "on-click": "hyprctl dispatch workspace 3",
-    "on-scroll-up": "hyprctl dispatch workspace e-1",
-    "on-scroll-down": "hyprctl dispatch workspace e+1"
+    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 3 })'",
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
   },
 
   "custom/ws4": {
     "exec": "~/.local/bin/ws.sh 4",
     "return-type": "json",
-    "interval": 0.5,
+    "exec-on-event": false,
+    "restart-interval": 2,
     "tooltip": false,
     "cursor": "default",
-    "on-click": "hyprctl dispatch workspace 4",
-    "on-scroll-up": "hyprctl dispatch workspace e-1",
-    "on-scroll-down": "hyprctl dispatch workspace e+1"
+    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 4 })'",
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
   },
 
   "custom/ws5": {
     "exec": "~/.local/bin/ws.sh 5",
     "return-type": "json",
-    "interval": 0.5,
+    "exec-on-event": false,
+    "restart-interval": 2,
     "tooltip": false,
     "cursor": "default",
-    "on-click": "hyprctl dispatch workspace 5",
-    "on-scroll-up": "hyprctl dispatch workspace e-1",
-    "on-scroll-down": "hyprctl dispatch workspace e+1"
+    "on-click": "hyprctl dispatch 'hl.dsp.focus({ workspace = 5 })'",
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
   },
 
   "clock": {

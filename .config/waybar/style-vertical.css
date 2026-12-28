@@ -1,7 +1,6 @@
-/* Tokyo Night — 21px left rail
- * Base #1a1b26 · fg #c0caf5 · blue #7aa2f7 · cyan #7dcfff
- * purple #bb9af7 · green #9ece6a · yellow #e0af68 · orange #ff9e64 · red #f7768e
- */
+@import "colors.css";
+
+/* Catppuccin Mocha */
 
 * {
   border: none;
@@ -12,21 +11,19 @@
 }
 
 window#waybar {
-  background-color: rgba(0,0,0,0); /* BAR_BG */
-  color: #c0caf5;
-  margin-top: 0;
-  margin-bottom: 0;
+  background-color: @base; /* BAR_BG */
+  color: @text;
 }
 
 tooltip {
-  background-color: #1a1b26;
-  border: 1px solid #414868;
+  background-color: @base;
+  border: 1px solid @surface1;
   border-radius: 0;
   box-shadow: none;
 }
 
 tooltip label {
-  color: #c0caf5;
+  color: @text;
   padding: 4px 8px;
   font-size: 11px;
 }
@@ -62,30 +59,24 @@ tooltip label {
 #custom-launcher {
   padding: 4px 0;
   font-size: 14px;
+  color: @blue;
 }
 
 #custom-power {
   padding: 2px 0;
   min-height: 20px;
   font-size: 12px;
-}
-
-#custom-launcher {
-  color: #7aa2f7;
-}
-
-#custom-power {
-  color: #f7768e;
+  color: @red;
 }
 
 #custom-launcher:hover {
-  color: #7dcfff;
-  background-color: #292e42;
+  color: @sky;
+  background-color: @surface0;
 }
 
 #custom-power:hover {
-  color: #1a1b26;
-  background-color: #f7768e;
+  color: @base;
+  background-color: @red;
 }
 
 /* --- vertical workspaces --------------------------------------------- */
@@ -98,9 +89,9 @@ tooltip label {
   padding: 1px 0;
   min-height: 18px;
   font-weight: 700;
-  color: #c0caf5;
+  color: @text;
   opacity: 0.3;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 #custom-ws1.occupied,
@@ -109,7 +100,6 @@ tooltip label {
 #custom-ws4.occupied,
 #custom-ws5.occupied {
   opacity: 0.65;
-  font-size: 11px;
 }
 
 #custom-ws1.active,
@@ -118,7 +108,6 @@ tooltip label {
 #custom-ws4.active,
 #custom-ws5.active {
   opacity: 1;
-  font-size: 13px;
 }
 
 #custom-ws1:hover,
@@ -126,14 +115,14 @@ tooltip label {
 #custom-ws3:hover,
 #custom-ws4:hover,
 #custom-ws5:hover {
-  background-color: #292e42;
+  background-color: @surface0;
 }
 
 /* --- stacked clock --------------------------------------------------- */
 
 #clock {
   padding: 4px 0;
-  color: #7dcfff;
+  color: @sky;
   font-weight: 700;
 }
 
@@ -149,7 +138,7 @@ tooltip label {
 }
 
 #tray > widget:hover {
-  background-color: #292e42;
+  background-color: @surface0;
 }
 
 /* --- status icons ---------------------------------------------------- */
@@ -169,61 +158,61 @@ tooltip label {
 #bluetooth:hover,
 #backlight:hover,
 #battery:hover {
-  background-color: #292e42;
+  background-color: @surface0;
 }
 
 #pulseaudio {
-  color: #7aa2f7;
+  color: @blue;
 }
 
 #pulseaudio.muted {
-  color: #565f89;
+  color: @overlay0;
 }
 
 #network {
-  color: #9ece6a;
+  color: @green;
 }
 
 #network.disconnected,
 #network.disabled {
-  color: #565f89;
+  color: @overlay0;
 }
 
 #bluetooth {
-  color: #bb9af7;
+  color: @mauve;
 }
 
 #bluetooth.disabled,
 #bluetooth.off {
-  color: #565f89;
+  color: @overlay0;
 }
 
 #backlight {
-  color: #e0af68;
+  color: @yellow;
 }
 
 #battery {
-  color: #9ece6a;
+  color: @green;
 }
 
 #battery.warning {
-  color: #e0af68;
+  color: @yellow;
 }
 
 #battery.critical {
-  color: #f7768e;
+  color: @red;
   animation: blink 1s steps(2, start) infinite;
 }
 
 #battery.charging,
 #battery.plugged {
-  color: #9ece6a;
+  color: @green;
   animation: none;
 }
 
 @keyframes blink {
   to {
-    color: #1a1b26;
-    background-color: #f7768e;
+    color: @base;
+    background-color: @red;
   }
 }

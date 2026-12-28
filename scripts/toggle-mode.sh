@@ -1,21 +1,16 @@
 #!/usr/bin/env bash
 # Toggle waybar between horizontal (top) and vertical (left) mode.
-# Current mode is tracked in ~/.config/waybar/.mode
+# Preserves the background opacity stored in ~/.config/waybar/.bg.
+set -euo pipefail
 
-WAYBAR_DIR="$HOME/.config/waybar"
-MODE_FILE="$WAYBAR_DIR/.mode"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+WAYBAR_DIR="${WAYBAR_DIR:-$HOME/.config/waybar}"
 
-current=$(cat "$MODE_FILE" 2>/dev/null || echo "horizontal")
-
-if [[ "$current" == "horizontal" ]]; then
+mode="$(tr -d '[:space:]' < "$WAYBAR_DIR/.mode" 2>/dev/null || true)"
+if [[ "$mode" == "horizontal" ]]; then
     next="vertical"
 else
     next="horizontal"
 fi
 
-cp "$WAYBAR_DIR/config-${next}.jsonc" "$WAYBAR_DIR/config.jsonc"
-cp "$WAYBAR_DIR/style-${next}.css"   "$WAYBAR_DIR/style.css"
-echo "$next" > "$MODE_FILE"
-
-# Reload waybar
-pkill -SIGUSR2 waybar 2>/dev/null || (pkill waybar; sleep 0.3; waybar &)
+exec env WAYBAR_DIR="$WAYBAR_DIR" "$SCRIPT_DIR/waybar-apply.sh" --mode "$next"

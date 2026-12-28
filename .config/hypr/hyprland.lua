@@ -39,6 +39,9 @@ hl.monitor({
 local ok, apps = pcall(require, "apps")
 apps = ok and apps or {}
 
+local okc, colors = pcall(require, "colors")
+colors = okc and colors or {}
+
 local terminal = apps.terminal or "kitty"
 local fileManager = apps.fileManager or "nautilus"
 local menu = apps.menu or "rofi -show drun"
@@ -76,6 +79,8 @@ end)
 
 -- See https://wiki.hypr.land/configuring/core/environment-variables/
 
+hl.env("XCURSOR_THEME", "catppuccin-mocha-dark-cursors")
+hl.env("HYPRCURSOR_THEME", "catppuccin-mocha-dark-cursors")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("GDK_WAYLAND_DISABLE", "ext_background_effect_manager_v1")
@@ -112,8 +117,11 @@ hl.config({
 		border_size = 2,
 
 		col = {
-			active_border = { colors = { "rgba(33ccffee)", "rgba(9933ffee)" }, angle = 45 },
-			inactive_border = "rgba(595959aa)",
+			active_border = {
+				colors = { colors.mauve or "rgba(cba6f7ff)", colors.blue or "rgba(89b4faff)" },
+				angle = 45,
+			},
+			inactive_border = colors.surface1 or "rgba(45475aaa)",
 		},
 
 		-- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -134,7 +142,7 @@ hl.config({
 		inactive_opacity = 0.85,
 
 		shadow = {
-			enabled = true,
+			enabled = false,
 			range = 4,
 			render_power = 3,
 			color = 0xee1a1a1a,
