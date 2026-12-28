@@ -21,8 +21,10 @@ manifest-driven installer.
   notifications...). Never edit it; edit `software.json` and rerun.
 - `scripts/` — linked into `~/.local/bin` (rofi menus, OSD helper,
   screenshots, battery notifications)
-- `system/` — SDDM config and theme, copied to system paths only when the
-  SDDM option is selected
+- `system/` — SDDM config, the Orbital clock theme
+  (`system/orbital-clock-sddm/orbital`, copied to system paths only when
+  the SDDM option is selected), and the matching Quickshell lockscreen
+  (`system/orbital-clock-lockscreen`, linked into `~/.local/share`)
 - `wallpapers/` — linked as `~/Pictures/wallpapers`
 
 ## Usage

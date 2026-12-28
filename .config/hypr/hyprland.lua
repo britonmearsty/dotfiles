@@ -331,7 +331,7 @@ end
 
 hl.bind(mainMod .. " + O", toggle_float_pin, { description = "Float and pin window across workspaces" })
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(menu))
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"), { description = "Lock screen" })
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("~/.local/bin/orbital-lock"), { description = "Lock screen" })
 hl.bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd("~/.local/bin/powermenu.sh"))
 hl.bind(mainMod .. " + SHIFT + RETURN", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + ALT + SPACE", hl.dsp.exec_cmd("rofi -show run"))

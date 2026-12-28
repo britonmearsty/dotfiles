@@ -15,7 +15,9 @@ chosen=$(printf '%s\n' "${options[@]}" | rofi -dmenu -i -p "Power" -no-custom -n
 
 case "${chosen}" in
   "  Lock")
-    if command -v hyprlock >/dev/null 2>&1; then
+    if [ -x "$HOME/.local/bin/orbital-lock" ]; then
+      "$HOME/.local/bin/orbital-lock"
+    elif command -v hyprlock >/dev/null 2>&1; then
       hyprlock
     elif command -v swaylock >/dev/null 2>&1; then
       swaylock

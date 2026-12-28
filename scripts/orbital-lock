@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Lock the session using the Orbital Quickshell lockscreen (same theme as SDDM).
+set -euo pipefail
+
+exec "$HOME/.local/share/quickshell-lockscreen/lock.sh" "$@"

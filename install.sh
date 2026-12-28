@@ -307,6 +307,13 @@ install_user() {
     mkdir -p "$TARGET_HOME/Pictures"
     link "$DOTFILES/wallpapers" "$TARGET_HOME/Pictures/wallpapers"
   fi
+
+  # Orbital lockscreen: Quickshell wrapper loaded with the SDDM orbital theme.
+  if [ -d "$DOTFILES/system/orbital-clock-lockscreen/quickshell-lockscreen" ]; then
+    mkdir -p "$TARGET_HOME/.local/share"
+    link "$DOTFILES/system/orbital-clock-lockscreen/quickshell-lockscreen" \
+      "$TARGET_HOME/.local/share/quickshell-lockscreen"
+  fi
 }
 
 install_system() {
@@ -314,11 +321,13 @@ install_system() {
   if [ -f "$DOTFILES/system/sddm/sddm.conf" ]; then
     copy_system "$DOTFILES/system/sddm/sddm.conf" "/etc/sddm.conf"
   fi
-  if [ -d "$DOTFILES/system/sddm/themes" ]; then
-    for theme in "$DOTFILES/system/sddm/themes"/*; do
-      [ -d "$theme" ] || continue
-      copy_system "$theme" "/usr/share/sddm/themes/$(basename -- "$theme")"
-    done
+  local orbital="$DOTFILES/system/orbital-clock-sddm/orbital"
+  if [ -d "$orbital" ]; then
+    local -a root=()
+    [ "$(id -u)" -ne 0 ] && root=(sudo)
+    "${root[@]}" rm -rf -- /usr/share/sddm/themes/orbital /usr/share/sddm/themes/win11sddm
+    copy_system "$orbital" "/usr/share/sddm/themes/orbital"
+    "${root[@]}" chmod -R 755 /usr/share/sddm/themes/orbital
   fi
 }
 
