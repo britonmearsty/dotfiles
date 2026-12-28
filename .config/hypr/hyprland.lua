@@ -421,6 +421,11 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
+-- Keyboard fallback for players without media keys
+hl.bind("SUPER + Page_Up", hl.dsp.exec_cmd("playerctl previous"), { description = "Previous track" })
+hl.bind("SUPER + Page_Down", hl.dsp.exec_cmd("playerctl next"), { description = "Next track" })
+hl.bind("SUPER + Delete", hl.dsp.exec_cmd("playerctl play-pause"), { description = "Play/pause" })
+
 -- Screenshots (grim + slurp, installed with the desktop-core category)
 hl.bind("Print", hl.dsp.exec_cmd("~/.local/bin/screenshot.sh region"), { description = "Screenshot region" })
 hl.bind(
