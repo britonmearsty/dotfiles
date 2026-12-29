@@ -350,7 +350,17 @@ hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("~/.local/bin/rofi-network"))
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("~/.local/bin/rofi-bluetooth"))
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.local/bin/rofi-wallpaper"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("~/.local/bin/toggle-layout.sh")) -- toggle dwindle/scrolling
+hl.bind(mainMod .. " + G", function() -- toggle active workspace between dwindle and scrolling
+	local ws = hl.get_active_workspace()
+	if not ws then
+		return
+	end
+	local next_layout = "scrolling"
+	if ws.tiled_layout == "scrolling" then
+		next_layout = "dwindle"
+	end
+	hl.workspace_rule({ workspace = tostring(ws.id), layout = next_layout })
+end)
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle only
 
 -- Move focus with mainMod + arrow keys
