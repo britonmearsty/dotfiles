@@ -1,37 +1,84 @@
-@define-color window_bg_color rgba(0, 0, 0, 0.9);
-@define-color window_fg_color #ffffff;
-@define-color view_bg_color rgba(0, 0, 0, 0.9);
-@define-color view_fg_color #ffffff;
-@define-color headerbar_bg_color rgba(0, 0, 0, 0.9);
-@define-color headerbar_fg_color #ffffff;
-@define-color sidebar_bg_color rgba(0, 0, 0, 0.9);
-@define-color sidebar_fg_color #ffffff;
-@define-color secondary_sidebar_bg_color rgba(0, 0, 0, 0.9);
-@define-color card_bg_color rgba(0, 0, 0, 0.9);
-@define-color dialog_bg_color rgba(0, 0, 0, 0.9);
-@define-color popover_bg_color rgba(0, 0, 0, 0.9);
+/* Catppuccin Mocha */
+@define-color accent_color #89b4fa;
+@define-color accent_bg_color #89b4fa;
+@define-color accent_fg_color #1e1e2e;
+
+@define-color window_bg_color #1e1e2e;
+@define-color window_fg_color #cdd6f4;
+@define-color view_bg_color #1e1e2e;
+@define-color view_fg_color #cdd6f4;
+
+@define-color headerbar_bg_color #181825;
+@define-color headerbar_fg_color #cdd6f4;
+@define-color headerbar_backdrop_color #1e1e2e;
+@define-color headerbar_shade_color rgba(0, 0, 0, 0.36);
+
+@define-color sidebar_bg_color #181825;
+@define-color sidebar_fg_color #cdd6f4;
+@define-color sidebar_backdrop_color #1e1e2e;
+@define-color secondary_sidebar_bg_color #181825;
+@define-color secondary_sidebar_fg_color #cdd6f4;
+@define-color secondary_sidebar_backdrop_color #1e1e2e;
+
+@define-color card_bg_color #313244;
+@define-color card_fg_color #cdd6f4;
+@define-color card_shade_color rgba(0, 0, 0, 0.36);
+
+@define-color dialog_bg_color #1e1e2e;
+@define-color dialog_fg_color #cdd6f4;
+@define-color popover_bg_color #313244;
+@define-color popover_fg_color #cdd6f4;
+@define-color popover_shade_color rgba(0, 0, 0, 0.36);
+
+@define-color shade_color rgba(0, 0, 0, 0.36);
+@define-color scrollbar_outline_color rgba(0, 0, 0, 0.5);
+
+@define-color destructive_color #f38ba8;
+@define-color destructive_bg_color #f38ba8;
+@define-color destructive_fg_color #1e1e2e;
+@define-color success_color #a6e3a1;
+@define-color success_bg_color #a6e3a1;
+@define-color success_fg_color #1e1e2e;
+@define-color warning_color #f9e2af;
+@define-color warning_bg_color #f9e2af;
+@define-color warning_fg_color #1e1e2e;
+@define-color error_color #f38ba8;
+@define-color error_bg_color #f38ba8;
+@define-color error_fg_color #1e1e2e;
+
+@define-color borders rgba(205, 214, 244, 0.12);
 
 :root {
-    --window-bg-color: rgba(0, 0, 0, 0.9);
-    --window-backdrop-color: rgba(0, 0, 0, 0.9);
-    --view-bg-color: rgba(0, 0, 0, 0.9);
-    --headerbar-bg-color: rgba(0, 0, 0, 0.9);
-    --headerbar-backdrop-color: rgba(0, 0, 0, 0.9);
-    --sidebar-bg-color: rgba(0, 0, 0, 0.9);
-    --sidebar-backdrop-color: rgba(0, 0, 0, 0.9);
-    --secondary-sidebar-bg-color: rgba(0, 0, 0, 0.9);
-    --secondary-sidebar-backdrop-color: rgba(0, 0, 0, 0.9);
-    --card-bg-color: rgba(0, 0, 0, 0.9);
-    --dialog-bg-color: rgba(0, 0, 0, 0.9);
-    --popover-bg-color: rgba(0, 0, 0, 0.9);
+  --accent-bg-color: @accent_bg_color;
+  --accent-fg-color: @accent_fg_color;
+  --window-bg-color: @window_bg_color;
+  --window-fg-color: @window_fg_color;
+  --view-bg-color: @view_bg_color;
+  --view-fg-color: @view_fg_color;
+  --headerbar-bg-color: @headerbar_bg_color;
+  --headerbar-fg-color: @headerbar_fg_color;
+  --headerbar-backdrop-color: @headerbar_backdrop_color;
+  --sidebar-bg-color: @sidebar_bg_color;
+  --sidebar-fg-color: @sidebar_fg_color;
+  --sidebar-backdrop-color: @sidebar_backdrop_color;
+  --secondary-sidebar-bg-color: @secondary_sidebar_bg_color;
+  --secondary-sidebar-fg-color: @secondary_sidebar_fg_color;
+  --secondary-sidebar-backdrop-color: @secondary_sidebar_backdrop_color;
+  --card-bg-color: @card_bg_color;
+  --card-fg-color: @card_fg_color;
+  --dialog-bg-color: @dialog_bg_color;
+  --dialog-fg-color: @dialog_fg_color;
+  --popover-bg-color: @popover_bg_color;
+  --popover-fg-color: @popover_fg_color;
 }
 
 window,
 window:backdrop {
-    background-color: rgba(0, 0, 0, 0.9);
-    border-radius: 0px;
+  background-color: @window_bg_color;
+  color: @window_fg_color;
+  border-radius: 0px;
 }
 
 * {
-    border-radius: 0px;
+  border-radius: 0px;
 }

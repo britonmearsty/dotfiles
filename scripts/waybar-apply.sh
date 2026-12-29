@@ -44,7 +44,7 @@ grep -q '/\* BAR_BG \*/' "$WAYBAR_DIR/style-$mode.css" || {
 
 cp -f -- "$WAYBAR_DIR/config-$mode.jsonc" "$WAYBAR_DIR/config.jsonc"
 if [ "$bg" = transparent ]; then
-  sed 's|background-color: #1a1b26; /\* BAR_BG \*/|background-color: rgba(0,0,0,0); /* BAR_BG */|' \
+  sed 's|background-color:[^;]*; /\* BAR_BG \*/|background-color: rgba(0,0,0,0); /* BAR_BG */|' \
     "$WAYBAR_DIR/style-$mode.css" > "$WAYBAR_DIR/style.css"
 else
   cp -f -- "$WAYBAR_DIR/style-$mode.css" "$WAYBAR_DIR/style.css"
