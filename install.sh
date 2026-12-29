@@ -87,7 +87,7 @@ finish() {
   printf '%s│  %-46s│%s\n' "$C_CYAN" "target: $TARGET_HOME" "$C_RESET"
   printf '%s╰%s╯%s\n' "$C_CYAN" "$(line48)" "$C_RESET"
   if [ $(( ${#INSTALL_REPO[@]} + ${#INSTALL_AUR[@]} )) -gt 0 ]; then
-    hint "log out and back in for the Nushell login shell to take effect"
+    hint "log out and back in for the Zsh login shell to take effect"
     hint "reboot to start from SDDM with the new theme"
   fi
 }
@@ -289,15 +289,11 @@ install_user() {
     done
   fi
 
-  # Remove stale zsh links from before the switch to Nushell.
-  for name in .zshrc .zprofile; do
-    dst="$TARGET_HOME/$name"
-    if [ -L "$dst" ] && [[ "$(readlink -- "$dst")" == "$DOTFILES"/home/* ]]; then
-      rm -- "$dst"
-      status ok "removed stale link $dst"
-    fi
-  done
-
+  # Remove stale Nushell config link from before the switch to Zsh.
+  if [ -L "$TARGET_HOME/.config/nushell" ] && [[ "$(readlink -- "$TARGET_HOME/.config/nushell")" == "$DOTFILES"/.config/nushell ]]; then
+    rm -- "$TARGET_HOME/.config/nushell"
+    status ok "removed stale link $TARGET_HOME/.config/nushell"
+  fi
   if [ -d "$DOTFILES/scripts" ]; then
     mkdir -p "$TARGET_HOME/.local/bin"
     for src in "$DOTFILES/scripts"/*; do
@@ -732,13 +728,13 @@ post_install() {
     fi
   fi
 
-  if has_pkg nushell && [ -x /usr/bin/nu ]; then
+  if has_pkg zsh && [ -x /usr/bin/zsh ]; then
     if [ "$(id -u)" -eq 0 ]; then
-      chsh -s /usr/bin/nu "$TARGET_USER" >/dev/null 2>&1 && status set "login shell for $TARGET_USER: nushell"
+      chsh -s /usr/bin/zsh "$TARGET_USER" >/dev/null 2>&1 && status set "login shell for $TARGET_USER: zsh"
     elif sudo_prompt_ok; then
-      sudo chsh -s /usr/bin/nu "$TARGET_USER" >/dev/null 2>&1 && status set "login shell for $TARGET_USER: nushell"
+      sudo chsh -s /usr/bin/zsh "$TARGET_USER" >/dev/null 2>&1 && status set "login shell for $TARGET_USER: zsh"
     else
-      warn "sudo unavailable; run 'chsh -s /usr/bin/nu' manually"
+      warn "sudo unavailable; run 'chsh -s /usr/bin/zsh' manually"
     fi
   fi
 

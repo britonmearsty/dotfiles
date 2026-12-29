@@ -8,4 +8,3 @@ home/.git-credentials
 .config/waybar/.bg
 .config/waybar/config.jsonc
 .config/waybar/style.css
-.config/nushell/history.txt

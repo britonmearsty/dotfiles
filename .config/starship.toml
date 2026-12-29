@@ -1,0 +1,753 @@
+# Powerlevel10k Rainbow style for Starship, made with configure.html from p10k-starship.
+# Needs Starship 1.26 or newer and a Nerd Font.
+#
+# Answers:
+#   Prompt Style              Rainbow
+#   Prompt Colors             8 colors
+#   Show current time?        No
+#   Prompt Separators         Angled
+#   Prompt Heads              Sharp
+#   Prompt Tails              Slanted
+#   Prompt Height             Two lines
+#   Prompt Connection         Dotted
+#   Prompt Frame              Left
+#   Connection & Frame Color  Darkest
+#   Prompt Spacing            Sparse
+#   Icons                     Few icons
+#   Icon Set                  Nerd Font
+#   Icon Padding              Moderate
+#   Prompt Flow               Fluent
+#   Enable Transient Prompt?  No
+#
+# To change them, open configure.html, click "Load settings from a file" and pick this
+# file. It reads them from the next line.
+# p10k-starship: style=rainbow&colors=8&time=none&separators=angled&heads=sharp&tails=slanted&lines=2&connection=dotted&frame=left&color=4&spacing=sparse&icons=few&symbols=nerd&padding=moderate&flow=fluent&transient=no
+
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = false
+palette = 'p10k'
+
+# Line 1: left segments, the connection and right segments. Line 2: where you type.
+# $env_var and ${custom} show your own env_var and custom modules; give them a format in
+# the same style.
+format = """
+[╭─](fg:frame)\
+[](fg:dir)\
+$directory\
+$vcsh\
+$fossil_branch\
+$fossil_metrics\
+$git_branch\
+$git_commit\
+$git_state\
+$git_metrics\
+$git_status\
+$hg_branch\
+$hg_state\
+$pijul_channel\
+[](fg:prev_bg)\
+$fill\
+$status\
+$cmd_duration\
+$jobs\
+$direnv\
+$docker_context\
+$package\
+$bun\
+$c\
+$cmake\
+$cobol\
+$cpp\
+$daml\
+$dart\
+$deno\
+$dotnet\
+$elixir\
+$elm\
+$erlang\
+$fennel\
+$fortran\
+$gleam\
+$golang\
+$gradle\
+$haskell\
+$haxe\
+$helm\
+$java\
+$julia\
+$kotlin\
+$lua\
+$maven\
+$mojo\
+$nim\
+$nodejs\
+$ocaml\
+$odin\
+$opa\
+$perl\
+$php\
+$pulumi\
+$purescript\
+$python\
+$quarto\
+$raku\
+$rlang\
+$red\
+$ruby\
+$rust\
+$scala\
+$solidity\
+$swift\
+$terraform\
+$typst\
+$vlang\
+$vagrant\
+$xmake\
+$zig\
+$buf\
+$guix_shell\
+$nix_shell\
+$conda\
+$pixi\
+$meson\
+$spack\
+$memory_usage\
+$kubernetes\
+$aws\
+$gcloud\
+$openstack\
+$azure\
+$nats\
+$mise\
+$crystal\
+$env_var\
+${custom}\
+$container\
+$singularity\
+$netns\
+$localip\
+$shlvl\
+$shell\
+$sudo\
+$battery\
+($username$hostname[ ](bg:prev_bg))\
+$time\
+[](fg:prev_bg)\
+$line_break\
+[╰─ ](fg:frame)"""
+
+# Colors used below. Change one here to change it everywhere.
+[palettes.p10k]
+frame = '#6c7086'
+os = '#cdd6f4'
+dir = '#89b4fa'
+git = '#a6e3a1'
+git_dirty = '#f9e2af'
+status_ok = '#1e1e2e'
+status_error = '#f38ba8'
+duration = '#f9e2af'
+jobs = '#313244'
+direnv = '#313244'
+context = '#313244'
+time = '#cdd6f4'
+battery = '#f38ba8'
+vcsh = '#f9e2af'
+docker_context = '#89b4fa'
+package = '#f9e2af'
+bun = '#f38ba8'
+c = '#a6e3a1'
+cmake = '#89b4fa'
+cobol = '#89b4fa'
+cpp = '#a6e3a1'
+daml = '#89dceb'
+dart = '#89b4fa'
+deno = '#a6e3a1'
+dotnet = '#cba6f7'
+elixir = '#cba6f7'
+elm = '#89dceb'
+erlang = '#f38ba8'
+fennel = '#a6e3a1'
+fortran = '#cba6f7'
+gleam = '#cba6f7'
+golang = '#a6e3a1'
+gradle = '#89dceb'
+haskell = '#f9e2af'
+haxe = '#f9e2af'
+helm = '#cdd6f4'
+java = '#cdd6f4'
+julia = '#a6e3a1'
+kotlin = '#89b4fa'
+lua = '#89b4fa'
+maven = '#89dceb'
+mojo = '#f9e2af'
+nim = '#f9e2af'
+nodejs = '#a6e3a1'
+ocaml = '#f9e2af'
+odin = '#89b4fa'
+opa = '#89b4fa'
+perl = '#89b4fa'
+php = '#cba6f7'
+pulumi = '#cba6f7'
+purescript = '#cdd6f4'
+python = '#89b4fa'
+quarto = '#89b4fa'
+raku = '#a6e3a1'
+rlang = '#89b4fa'
+red = '#f38ba8'
+ruby = '#f38ba8'
+rust = '#fab387'
+scala = '#f38ba8'
+solidity = '#89b4fa'
+swift = '#f9e2af'
+terraform = '#313244'
+typst = '#89dceb'
+vlang = '#89b4fa'
+vagrant = '#89dceb'
+xmake = '#a6e3a1'
+zig = '#f9e2af'
+buf = '#89b4fa'
+guix_shell = '#f9e2af'
+nix_shell = '#89b4fa'
+conda = '#89b4fa'
+pixi = '#f9e2af'
+meson = '#89b4fa'
+spack = '#89b4fa'
+memory_usage = '#cdd6f4'
+kubernetes = '#cba6f7'
+aws = '#f38ba8'
+gcloud = '#89b4fa'
+openstack = '#f9e2af'
+azure = '#89b4fa'
+nats = '#cba6f7'
+mise = '#cba6f7'
+crystal = '#f38ba8'
+container = '#f9e2af'
+singularity = '#89b4fa'
+netns = '#89b4fa'
+localip = '#f9e2af'
+shlvl = '#f9e2af'
+shell = '#cdd6f4'
+sudo = '#89b4fa'
+
+[fill]
+symbol = '·'
+style = 'fg:frame'
+
+# Current directory. The repository root is shown in bold, like p10k's anchors.
+[directory]
+format = '[ $read_only]($read_only_style)[$path]($style)[ ](bg:dir)'
+repo_root_format = '[ $read_only]($read_only_style)[$before_root_path]($before_repo_root_style)[$repo_root]($repo_root_style)[$path]($style)[ ](bg:dir)'
+style = 'bold fg:#1e1e2e bg:dir'
+before_repo_root_style = 'fg:#313244 bg:dir'
+repo_root_style = 'bold fg:#1e1e2e bg:dir'
+read_only = '󰌾  '
+read_only_style = 'fg:#313244 bg:dir'
+truncation_length = 7
+truncation_symbol = '…/'
+truncate_to_repo = false
+
+# Git branch, then the commit when HEAD is detached, an operation in progress and the
+# status counters.
+[git_branch]
+format = '[](fg:prev_bg bg:git)[ on $symbol$branch](fg:#1e1e2e bg:git)([:](fg:#313244 bg:git)[$remote_branch](fg:#1e1e2e bg:git))[ ](bg:git)'
+symbol = ''
+only_attached = true
+truncation_length = 32
+truncation_symbol = '…'
+
+[git_commit]
+format = '[](fg:prev_bg bg:git)[ on ](fg:#1e1e2e bg:git)[@](fg:#313244 bg:git)[$hash](fg:#1e1e2e bg:git)([ #](fg:#313244 bg:git)[$tag](fg:#1e1e2e bg:git))[ ](bg:git)'
+commit_hash_length = 8
+tag_disabled = false
+tag_symbol = ''
+
+[git_state]
+format = '[$state( $progress_current/$progress_total) ](fg:#f38ba8 bg:prev_bg)'
+rebase = 'rebase'
+merge = 'merge'
+revert = 'revert'
+cherry_pick = 'cherry-pick'
+bisect = 'bisect'
+am = 'am'
+am_or_rebase = 'am/rebase'
+
+# The counters for a dirty work tree get their own yellow part, the rest stays green.
+[git_status]
+format = '$ahead_behind$stashed([](fg:prev_bg bg:git_dirty)[ ](bg:git_dirty)$conflicted$staged$modified$renamed$deleted)$untracked'
+ahead = '[↑${count} ](fg:#1e1e2e bg:prev_bg)'
+behind = '[↓${count} ](fg:#1e1e2e bg:prev_bg)'
+diverged = '[↓${behind_count}↑${ahead_count} ](fg:#1e1e2e bg:prev_bg)'
+up_to_date = ''
+stashed = '[*${count} ](fg:#1e1e2e bg:prev_bg)'
+conflicted = '[~${count} ](fg:#f38ba8 bg:prev_bg)'
+staged = '[+${count} ](fg:#1e1e2e bg:prev_bg)'
+modified = '[!${count} ](fg:#1e1e2e bg:prev_bg)'
+renamed = '[»${count} ](fg:#1e1e2e bg:prev_bg)'
+deleted = '[ ${count} ](fg:#1e1e2e bg:prev_bg)'
+untracked = '[?${count} ](fg:#1e1e2e bg:prev_bg)'
+
+# Lines added and deleted. Off, as in Starship's defaults.
+[git_metrics]
+disabled = true
+format = '([+$added ](fg:#1e1e2e bg:prev_bg))([-$deleted ](fg:#1e1e2e bg:prev_bg))'
+
+[vcsh]
+format = '[](fg:prev_bg bg:vcsh)[ vcsh $repo ](fg:#1e1e2e bg:vcsh)'
+
+# Fossil, Mercurial and Pijul. Off, as in Starship's defaults.
+[fossil_branch]
+disabled = true
+format = '[](fg:prev_bg bg:git)[ on $symbol$branch ](fg:#1e1e2e bg:git)'
+symbol = ''
+
+[fossil_metrics]
+disabled = true
+format = '([+$added ](fg:#1e1e2e bg:prev_bg))([-$deleted ](fg:#1e1e2e bg:prev_bg))'
+
+[hg_branch]
+disabled = true
+format = '[](fg:prev_bg bg:git)[ on $symbol$branch(:$topic) ](fg:#1e1e2e bg:git)'
+symbol = ''
+
+[hg_state]
+disabled = true
+format = '[$state ](fg:#f38ba8 bg:prev_bg)'
+
+[pijul_channel]
+disabled = true
+format = '[](fg:prev_bg bg:git)[ on $symbol$channel ](fg:#1e1e2e bg:git)'
+symbol = ''
+
+# Exit status: a check mark after success, the exit code and a cross after an error. It
+# always comes first on the right and draws the right head.
+[status]
+disabled = false
+format = '$symbol'
+success_symbol = '[](fg:status_ok)[   ](fg:#a6e3a1 bg:status_ok)'
+symbol = '[](fg:status_error)[ $status   ](fg:#f9e2af bg:status_error)'
+
+# How long the last command took, from 3 seconds on.
+[cmd_duration]
+min_time = 3000
+format = '[](fg:duration bg:prev_bg)[ took $duration ](fg:#1e1e2e bg:duration)'
+
+[jobs]
+format = '[](fg:jobs bg:prev_bg)[ $symbol ](fg:#89dceb bg:jobs)'
+symbol = ' '
+
+# Disabled because it runs direnv before every prompt. Set disabled = false if you use
+# direnv.
+[direnv]
+disabled = true
+format = '[](fg:direnv bg:prev_bg)[ $symbol ](fg:#f9e2af bg:direnv)'
+symbol = ' '
+
+# Tools and toolchains, shown inside projects that use them. The list, its order and
+# which ones are on follow Starship's defaults.
+[docker_context]
+format = '[](fg:docker_context bg:prev_bg)[ ($context )$symbol](fg:#cdd6f4 bg:docker_context)'
+symbol = '  '
+
+[package]
+format = '[](fg:package bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:package)'
+symbol = '󰏗  '
+version_format = '${raw}'
+
+[bun]
+format = '[](fg:bun bg:prev_bg)[ ($version )$symbol](fg:#cdd6f4 bg:bun)'
+symbol = '  '
+version_format = '${raw}'
+
+[c]
+format = '[](fg:c bg:prev_bg)[ ($version(-$name) )$symbol](fg:#1e1e2e bg:c)'
+symbol = '  '
+version_format = '${raw}'
+
+[cmake]
+format = '[](fg:cmake bg:prev_bg)[ ($version )$symbol](fg:#cdd6f4 bg:cmake)'
+symbol = '  '
+version_format = '${raw}'
+
+[cobol]
+format = '[](fg:cobol bg:prev_bg)[ ($version )$symbol](fg:#cdd6f4 bg:cobol)'
+symbol = '  '
+version_format = '${raw}'
+
+# Off, as in Starship's defaults. Set disabled = false to show it.
+[cpp]
+disabled = true
+format = '[](fg:cpp bg:prev_bg)[ ($version(-$name) )$symbol](fg:#1e1e2e bg:cpp)'
+symbol = '  '
+version_format = '${raw}'
+
+[daml]
+format = '[](fg:daml bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:daml)'
+symbol = 'Λ '
+version_format = '${raw}'
+
+[dart]
+format = '[](fg:dart bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:dart)'
+symbol = '  '
+version_format = '${raw}'
+
+[deno]
+format = '[](fg:deno bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:deno)'
+symbol = '  '
+version_format = '${raw}'
+
+[dotnet]
+format = '[](fg:dotnet bg:prev_bg)[ ($version )$symbol](fg:#cdd6f4 bg:dotnet)'
+symbol = '  '
+version_format = '${raw}'
+
+[elixir]
+format = '[](fg:elixir bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:elixir)'
+symbol = '  '
+version_format = '${raw}'
+
+[elm]
+format = '[](fg:elm bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:elm)'
+symbol = '  '
+version_format = '${raw}'
+
+[erlang]
+format = '[](fg:erlang bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:erlang)'
+symbol = '  '
+version_format = '${raw}'
+
+# Off, as in Starship's defaults. Set disabled = false to show it.
+[fennel]
+disabled = true
+format = '[](fg:fennel bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:fennel)'
+symbol = '  '
+version_format = '${raw}'
+
+[fortran]
+format = '[](fg:fortran bg:prev_bg)[ ($version(-$name) )$symbol](fg:#cdd6f4 bg:fortran)'
+symbol = '  '
+version_format = '${raw}'
+
+[gleam]
+format = '[](fg:gleam bg:prev_bg)[ ($version )$symbol](fg:#cdd6f4 bg:gleam)'
+symbol = '  '
+version_format = '${raw}'
+
+[golang]
+format = '[](fg:golang bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:golang)'
+symbol = '  '
+version_format = '${raw}'
+
+[gradle]
+format = '[](fg:gradle bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:gradle)'
+symbol = '  '
+version_format = '${raw}'
+
+[haskell]
+format = '[](fg:haskell bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:haskell)'
+symbol = '  '
+version_format = '${raw}'
+
+[haxe]
+format = '[](fg:haxe bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:haxe)'
+symbol = '  '
+version_format = '${raw}'
+
+[helm]
+format = '[](fg:helm bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:helm)'
+symbol = '  '
+version_format = '${raw}'
+
+[java]
+format = '[](fg:java bg:prev_bg)[ ($version )$symbol](fg:#f38ba8 bg:java)'
+symbol = '  '
+version_format = '${raw}'
+
+[julia]
+format = '[](fg:julia bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:julia)'
+symbol = '  '
+version_format = '${raw}'
+
+[kotlin]
+format = '[](fg:kotlin bg:prev_bg)[ ($version )$symbol](fg:#cdd6f4 bg:kotlin)'
+symbol = '  '
+version_format = '${raw}'
+
+[lua]
+format = '[](fg:lua bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:lua)'
+symbol = '  '
+version_format = '${raw}'
+
+[maven]
+format = '[](fg:maven bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:maven)'
+symbol = '  '
+version_format = '${raw}'
+
+[mojo]
+format = '[](fg:mojo bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:mojo)'
+symbol = '󰈸  '
+
+[nim]
+format = '[](fg:nim bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:nim)'
+symbol = '  '
+version_format = '${raw}'
+
+[nodejs]
+format = '[](fg:nodejs bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:nodejs)'
+symbol = '  '
+version_format = '${raw}'
+
+[ocaml]
+format = '[](fg:ocaml bg:prev_bg)[ ($version( \($switch_indicator$switch_name\)) )$symbol](fg:#1e1e2e bg:ocaml)'
+symbol = '  '
+version_format = '${raw}'
+
+[odin]
+format = '[](fg:odin bg:prev_bg)[ ($version )$symbol](fg:#cdd6f4 bg:odin)'
+symbol = '󰟢  '
+
+[opa]
+format = '[](fg:opa bg:prev_bg)[ ($version )$symbol](fg:#cdd6f4 bg:opa)'
+symbol = '  '
+version_format = '${raw}'
+
+[perl]
+format = '[](fg:perl bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:perl)'
+symbol = '  '
+version_format = '${raw}'
+
+[php]
+format = '[](fg:php bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:php)'
+symbol = '  '
+version_format = '${raw}'
+
+[pulumi]
+format = '[](fg:pulumi bg:prev_bg)[ (($username@)$stack )$symbol](fg:#cdd6f4 bg:pulumi)'
+symbol = '  '
+version_format = '${raw}'
+
+[purescript]
+format = '[](fg:purescript bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:purescript)'
+symbol = '  '
+version_format = '${raw}'
+
+[python]
+format = '[](fg:python bg:prev_bg)[ ($version( $virtualenv) )$symbol](fg:#1e1e2e bg:python)'
+symbol = '  '
+version_format = '${raw}'
+
+[quarto]
+format = '[](fg:quarto bg:prev_bg)[ ($version )$symbol](fg:#cdd6f4 bg:quarto)'
+symbol = '󰐙  '
+version_format = '${raw}'
+
+[raku]
+format = '[](fg:raku bg:prev_bg)[ ($version-$vm_version )$symbol](fg:#1e1e2e bg:raku)'
+symbol = '󱖊  '
+version_format = '${raw}'
+
+[rlang]
+format = '[](fg:rlang bg:prev_bg)[ ($version )$symbol](fg:#cdd6f4 bg:rlang)'
+symbol = '󰟔  '
+version_format = '${raw}'
+
+[red]
+format = '[](fg:red bg:prev_bg)[ ($version )$symbol](fg:#cdd6f4 bg:red)'
+symbol = '󱍼  '
+version_format = '${raw}'
+
+[ruby]
+format = '[](fg:ruby bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:ruby)'
+symbol = '  '
+version_format = '${raw}'
+
+[rust]
+format = '[](fg:rust bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:rust)'
+symbol = '󱘗  '
+version_format = '${raw}'
+
+[scala]
+format = '[](fg:scala bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:scala)'
+symbol = '  '
+version_format = '${raw}'
+
+[solidity]
+format = '[](fg:solidity bg:prev_bg)[ ($version )$symbol](fg:#cdd6f4 bg:solidity)'
+symbol = '  '
+version_format = '${raw}'
+
+[swift]
+format = '[](fg:swift bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:swift)'
+symbol = '  '
+version_format = '${raw}'
+
+[terraform]
+format = '[](fg:terraform bg:prev_bg)[ ($workspace )$symbol](fg:#89b4fa bg:terraform)'
+symbol = '  '
+version_format = '${raw}'
+
+[typst]
+format = '[](fg:typst bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:typst)'
+symbol = '  '
+version_format = '${raw}'
+
+[vlang]
+format = '[](fg:vlang bg:prev_bg)[ ($version )$symbol](fg:#cdd6f4 bg:vlang)'
+symbol = '  '
+version_format = '${raw}'
+
+[vagrant]
+format = '[](fg:vagrant bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:vagrant)'
+symbol = '  '
+version_format = '${raw}'
+
+[xmake]
+format = '[](fg:xmake bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:xmake)'
+symbol = '  '
+version_format = '${raw}'
+
+[zig]
+format = '[](fg:zig bg:prev_bg)[ ($version )$symbol](fg:#1e1e2e bg:zig)'
+symbol = '  '
+version_format = '${raw}'
+
+[buf]
+format = '[](fg:buf bg:prev_bg)[ ($version )$symbol](fg:#cdd6f4 bg:buf)'
+symbol = '  '
+version_format = '${raw}'
+
+[guix_shell]
+format = '[](fg:guix_shell bg:prev_bg)[ $symbol](fg:#1e1e2e bg:guix_shell)'
+symbol = '  '
+
+[nix_shell]
+format = '[](fg:nix_shell bg:prev_bg)[ ($state( $name) )$symbol](fg:#1e1e2e bg:nix_shell)'
+symbol = '  '
+
+[conda]
+format = '[](fg:conda bg:prev_bg)[ ($environment )$symbol](fg:#1e1e2e bg:conda)'
+symbol = '  '
+ignore_base = true
+
+[pixi]
+format = '[](fg:pixi bg:prev_bg)[ ($version( \($environment\)) )$symbol](fg:#1e1e2e bg:pixi)'
+symbol = '󰏗  '
+version_format = '${raw}'
+
+[meson]
+format = '[](fg:meson bg:prev_bg)[ ($project )$symbol](fg:#cdd6f4 bg:meson)'
+symbol = '󰔷  '
+
+[spack]
+format = '[](fg:spack bg:prev_bg)[ ($environment )$symbol](fg:#cdd6f4 bg:spack)'
+symbol = '  '
+
+# Off, as in Starship's defaults. Set disabled = false to show it.
+[memory_usage]
+disabled = true
+format = '[](fg:memory_usage bg:prev_bg)[ ($ram( | $swap) )$symbol](fg:#1e1e2e bg:memory_usage)'
+symbol = '󰍛  '
+
+# Off: p10k shows this only while you type a matching command (kubectl, az, gcloud),
+# Starship would show it all the time. The same goes for azure and gcloud below.
+[kubernetes]
+disabled = true
+format = '[](fg:kubernetes bg:prev_bg)[ at ($context( /$namespace) )$symbol](fg:#cdd6f4 bg:kubernetes)'
+symbol = '󱃾  '
+
+[aws]
+format = '[](fg:aws bg:prev_bg)[ ($profile( $region) )$symbol](fg:#cdd6f4 bg:aws)'
+symbol = '  '
+
+[gcloud]
+disabled = true
+format = '[](fg:gcloud bg:prev_bg)[ ($project )$symbol](fg:#cdd6f4 bg:gcloud)'
+symbol = '󱇶  '
+
+[openstack]
+format = '[](fg:openstack bg:prev_bg)[ ($cloud( \($project\)) )$symbol](fg:#1e1e2e bg:openstack)'
+symbol = '  '
+
+[azure]
+disabled = true
+format = '[](fg:azure bg:prev_bg)[ ($subscription )$symbol](fg:#cdd6f4 bg:azure)'
+symbol = '  '
+
+# Off, as in Starship's defaults. Set disabled = false to show it.
+[nats]
+disabled = true
+format = '[](fg:nats bg:prev_bg)[ ($name )$symbol](fg:#cdd6f4 bg:nats)'
+symbol = '  '
+
+# Off, as in Starship's defaults. Set disabled = false to show it.
+[mise]
+disabled = true
+format = '[](fg:mise bg:prev_bg)[ ($health )$symbol](fg:#cdd6f4 bg:mise)'
+symbol = 'mise '
+
+[crystal]
+format = '[](fg:crystal bg:prev_bg)[ ($version )$symbol](fg:#cdd6f4 bg:crystal)'
+symbol = '  '
+version_format = '${raw}'
+
+[container]
+format = '[](fg:container bg:prev_bg)[ in ($name )$symbol](fg:#1e1e2e bg:container)'
+symbol = '  '
+
+[singularity]
+format = '[](fg:singularity bg:prev_bg)[ ($env )$symbol](fg:#cdd6f4 bg:singularity)'
+symbol = '  '
+
+[netns]
+format = '[](fg:netns bg:prev_bg)[ ($name )$symbol](fg:#cdd6f4 bg:netns)'
+symbol = '󰛳  '
+
+# Off, as in Starship's defaults. Set disabled = false to show it.
+[localip]
+disabled = true
+format = '[](fg:localip bg:prev_bg)[ ($localipv4 )](fg:#1e1e2e bg:localip)'
+
+# Off, as in Starship's defaults. Set disabled = false to show it.
+[shlvl]
+disabled = true
+format = '[](fg:shlvl bg:prev_bg)[ ($shlvl )$symbol](fg:#1e1e2e bg:shlvl)'
+symbol = '󰹍  '
+
+# Off, as in Starship's defaults. Set disabled = false to show it.
+[shell]
+disabled = true
+format = '[](fg:shell bg:prev_bg)[ $indicator ](fg:#1e1e2e bg:shell)'
+
+# Off, as in Starship's defaults. Set disabled = false to show it.
+[sudo]
+disabled = true
+format = '[](fg:sudo bg:prev_bg)[ $symbol](fg:#cdd6f4 bg:sudo)'
+symbol = '  '
+
+# Battery, shown below 10%, as in Starship's defaults.
+[battery]
+format = '[](fg:battery bg:prev_bg)[ $percentage $symbol]($style)'
+full_symbol = '󰁹  '
+charging_symbol = '󰂄  '
+discharging_symbol = '󰂃  '
+unknown_symbol = '󰂑  '
+empty_symbol = '󰂎  '
+display = [{ threshold = 10, style = 'fg:#cdd6f4 bg:battery' }]
+
+# user@host, shown for root and over SSH.
+[username]
+format = '[](fg:context bg:prev_bg)[ with $user]($style)'
+style_user = 'fg:#f9e2af bg:context'
+style_root = 'bold fg:#f38ba8 bg:context'
+
+[hostname]
+format = '[@$hostname]($style)'
+style = 'fg:#f9e2af bg:context'
+ssh_only = true
+ssh_symbol = ''
+
+[time]
+disabled = true
+time_format = '%H:%M:%S'
+format = '[](fg:time bg:prev_bg)[ at $time ](fg:#1e1e2e bg:time)'
+

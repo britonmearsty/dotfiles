@@ -10,8 +10,7 @@ manifest-driven installer.
   list, an `aur` list, and a `config` block that feeds `apps.lua`. There
   are no categories or alternatives; add or remove a package by editing
   the list.
-- `.config/` — symlinked into `$HOME/.config` (including `nushell/` for
-  `config.nu` and `env.nu`), except:
+- `.config/` — symlinked into `$HOME/.config`, except:
   - `.config/waybar/` — copied, because `scripts/waybar-apply.sh` generates
     `config.jsonc` and `style.css` from the templates plus `.mode` and `.bg`
     (used by `bar-settings.sh`, `toggle-mode.sh`, and `install.sh`)
@@ -46,7 +45,7 @@ names (comma-separated). It also:
 - enables the systemd units that match the package list (sddm,
   NetworkManager, bluetooth, ufw, power-profiles-daemon, ...), sets
   `graphical.target` for the display manager, enables the
-  hyprpolkitagent user service, switches the login shell to Nushell, and
+  hyprpolkitagent user service, switches the login shell to Zsh, and
   refreshes the font cache.
 
 ## Notes and known requirements
